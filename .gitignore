@@ -1,0 +1,38 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Logs and checkpoints
+logs/**
+wandb/
+*.pt
+*.onnx
+*.log
+*.mp4
+sim2sim/output/*.npz
+
+# Keep the verified final recovery run in this repository.
+!logs/rsl_rl/
+!logs/rsl_rl/k1_getup/
+!logs/rsl_rl/k1_getup/2026-11-20_09-48-47_recovery/
+!logs/rsl_rl/k1_getup/2026-11-20_09-48-47_recovery/model_4998.pt
+!logs/rsl_rl/k1_getup/2026-11-20_09-48-47_recovery/model_4998.onnx
+!logs/rsl_rl/k1_getup/2026-11-20_09-48-47_recovery/events.out.tfevents.*
+!logs/rsl_rl/k1_getup/2026-11-20_09-48-47_recovery/params/
+!logs/rsl_rl/k1_getup/2026-11-20_09-48-47_recovery/params/*.yaml
+!logs/rsl_rl/k1_getup/2026-11-20_09-48-47_recovery/git/
+!logs/rsl_rl/k1_getup/2026-11-20_09-48-47_recovery/git/*.diff
+!k1_recovery_model2999_20261120.log
+
+scripts/
+
+# Tools
+.ruff_cache/
+.pytest_cache/

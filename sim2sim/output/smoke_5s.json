@@ -1,0 +1,28 @@
+{
+  "engine": "Isaac Sim / PhysX",
+  "isaac_sim_version": "5.1.0.0",
+  "checkpoint": "/home/cx/mjlab_playground_k1/logs/rsl_rl/k1_getup/2026-11-20_09-48-47_recovery/model_4998.pt",
+  "checkpoint_sha256": "a8eeb99b1f75ed1edfd6258f758bce5cba1752a5765d672dc8ae4f98f6ee9cb6",
+  "actor_vs_onnx_max_abs_error": 1.6689300537109375e-06,
+  "mjcf": "/home/cx/mjlab_playground_k1/src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/k1.xml",
+  "physics_dt_s": 0.005,
+  "policy_dt_s": 0.02,
+  "simulated_seconds": 5.0,
+  "wall_seconds": 14.563788183964789,
+  "video": "/home/cx/mjlab_playground_k1/sim2sim/output/smoke_5s.mp4",
+  "video_fps": 25,
+  "frames_expected": 125,
+  "max_abs_action": 3.0,
+  "effort_clip_count": 8300,
+  "target_outside_limit_count": 5239,
+  "episodes": [
+    {
+      "episode": 1,
+      "mode": "back_drop",
+      "first_upright_s": null,
+      "min_trunk_height_m": 0.34294191002845764,
+      "max_abs_action": 3.0,
+      "effort_clip_count": 8300
+    }
+  ]
+}

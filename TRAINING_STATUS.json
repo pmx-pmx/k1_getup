@@ -1,0 +1,318 @@
+{
+  "source": {
+    "directory": "/home/cx/mjlab_playground_k1",
+    "upstream_origin": "https://github.com/mujocolab/mjlab_playground.git",
+    "upstream_commit_abbrev": "b036472",
+    "includes_uncommitted_k1_extensions": true,
+    "upstream_commit": "b0364728a67bf4709eff832d3a9a36c3a460f11b",
+    "remote_tracked_worktree_status": [
+      "M pyproject.toml",
+      " M src/mjlab_playground/__init__.py",
+      " M uv.lock"
+    ]
+  },
+  "latest_training": {
+    "task": "Mjlab-Recovery-Flat-Booster-K1",
+    "run_directory": "logs/rsl_rl/k1_getup/2026-11-20_09-48-47_recovery",
+    "resume_checkpoint": "logs/rsl_rl/k1_getup/2026-11-19_16-20-23/model_2999.pt",
+    "resume_checkpoint_sha256": "09c3883c2562ab4ef466497f07289ee7231faa6a45f176d3c6f189e9bd0c8336",
+    "additional_iterations": 2000,
+    "first_iteration": 2999,
+    "last_iteration": 4998,
+    "logged_iteration_count": 2000,
+    "exit_code": 0,
+    "log": "k1_recovery_model2999_20261120.log",
+    "final_logged_training_metrics": {
+      "Episode_Metrics/fallen_success": 1.0,
+      "Episode_Metrics/fallen_within_1s": 0.3812,
+      "Episode_Metrics/fallen_within_2_5s": 0.9917,
+      "Episode_Metrics/fallen_time_to_stand_s": 1.1123,
+      "Episode_Metrics/rec_fell": 0.6018,
+      "Episode_Metrics/rec_recovered": 1.0,
+      "Episode_Metrics/rec_recover_within_1s": 0.4875,
+      "Episode_Metrics/rec_recover_within_2s": 0.9583,
+      "Episode_Metrics/rec_getup_within_1s": 0.8684,
+      "Episode_Metrics/rec_getup_within_2_5s": 0.9931,
+      "Episode_Metrics/rec_fell_walk": 0.2778,
+      "Episode_Metrics/rec_fell_run": 0.3264,
+      "Episode_Metrics/rec_fell_kick": 0.2153,
+      "Episode_Metrics/rec_fell_fall": 1.0,
+      "Episode_Metrics/rec_fell_bank": 0.0,
+      "Episode_Metrics/getup_success": 1.0,
+      "Episode_Metrics/fallen_tracker": 1.0,
+      "Episode_Metrics/positive_power_mean_w": 82.1395,
+      "Episode_Metrics/positive_power_peak_w": 593.0328,
+      "Episode_Metrics/recovery_tracker": 0.3628,
+      "Episode_Metrics/push_rate": 0.2423,
+      "Episode_Metrics/push_fell": 0.1389,
+      "Episode_Metrics/push_recovered": 1.0,
+      "Episode_Metrics/push_recover_within_1s": 0.6556,
+      "Episode_Metrics/push_recover_within_2s": 0.9861,
+      "Episode_Metrics/push_getup_within_1s": 0.9167,
+      "Episode_Metrics/push_getup_within_2_5s": 1.0,
+      "Episode_Metrics/push_fell_foot": 0.0,
+      "Episode_Metrics/push_fell_leg": 0.0,
+      "Episode_Metrics/push_fell_body": 0.2778,
+      "Episode_Metrics/push_fell_arm": 0.625,
+      "Episode_Metrics/push_fell_head": 0.6042
+    }
+  },
+  "checkpoint": {
+    "path": "logs/rsl_rl/k1_getup/2026-11-20_09-48-47_recovery/model_4998.pt",
+    "sha256": "a8eeb99b1f75ed1edfd6258f758bce5cba1752a5765d672dc8ae4f98f6ee9cb6",
+    "size": 4915701,
+    "keys": [
+      "actor_state_dict",
+      "critic_state_dict",
+      "optimizer_state_dict",
+      "iter",
+      "infos"
+    ],
+    "iter": 4998,
+    "metadata": {
+      "iter": 4998
+    },
+    "optimizer_present": true,
+    "actor_tensor_shapes": {
+      "distribution.log_std_param": [
+        22
+      ],
+      "mlp.0.weight": [
+        512,
+        72
+      ],
+      "mlp.0.bias": [
+        512
+      ],
+      "mlp.2.weight": [
+        256,
+        512
+      ],
+      "mlp.2.bias": [
+        256
+      ],
+      "mlp.4.weight": [
+        128,
+        256
+      ],
+      "mlp.4.bias": [
+        128
+      ],
+      "mlp.6.weight": [
+        22,
+        128
+      ],
+      "mlp.6.bias": [
+        22
+      ]
+    }
+  },
+  "onnx": {
+    "path": "logs/rsl_rl/k1_getup/2026-11-20_09-48-47_recovery/model_4998.onnx",
+    "sha256": "ce1b9d9adee03e06f5e17ca4378ae4e728b84c699c61f532c77ee4b2d0668878",
+    "size": 818897,
+    "onnx_available": true,
+    "onnxruntime_available": false,
+    "checked": true,
+    "inputs": [
+      {
+        "name": "obs",
+        "shape": [
+          1,
+          72
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "name": "actions",
+        "shape": [
+          1,
+          22
+        ]
+      }
+    ],
+    "ops": {
+      "": 18
+    },
+    "metadata": {}
+  },
+  "parity_verification": {
+    "actor_shapes": {
+      "distribution.log_std_param": [
+        22
+      ],
+      "mlp.0.weight": [
+        512,
+        72
+      ],
+      "mlp.0.bias": [
+        512
+      ],
+      "mlp.2.weight": [
+        256,
+        512
+      ],
+      "mlp.2.bias": [
+        256
+      ],
+      "mlp.4.weight": [
+        128,
+        256
+      ],
+      "mlp.4.bias": [
+        128
+      ],
+      "mlp.6.weight": [
+        22,
+        128
+      ],
+      "mlp.6.bias": [
+        22
+      ]
+    },
+    "onnx_initializer_names": [
+      "mlp.0.weight",
+      "mlp.0.bias",
+      "mlp.2.weight",
+      "mlp.2.bias",
+      "mlp.4.weight",
+      "mlp.4.bias",
+      "mlp.6.weight",
+      "mlp.6.bias"
+    ],
+    "identical_actor_initializers": {
+      "mlp.0.weight": true,
+      "mlp.0.bias": true,
+      "mlp.2.weight": true,
+      "mlp.2.bias": true,
+      "mlp.4.weight": true,
+      "mlp.4.bias": true,
+      "mlp.6.weight": true,
+      "mlp.6.bias": true
+    },
+    "comparison_samples": 33,
+    "max_abs_error": 2.5033950805664062e-06,
+    "assert_allclose_atol": 1e-05,
+    "assert_allclose_rtol": 1e-05,
+    "parity_passed": true,
+    "runner_iteration_semantics": [
+      {
+        "line": 54,
+        "text": "        self.current_learning_iteration = 0"
+      },
+      {
+        "line": 56,
+        "text": "    def learn(self, num_learning_iterations: int, init_at_random_ep_len: bool = False) -> None:"
+      },
+      {
+        "line": 77,
+        "text": "        start_it = self.current_learning_iteration"
+      },
+      {
+        "line": 78,
+        "text": "        total_it = start_it + num_learning_iterations"
+      },
+      {
+        "line": 79,
+        "text": "        for it in range(start_it, total_it):"
+      },
+      {
+        "line": 83,
+        "text": "                for _ in range(self.cfg[\"num_steps_per_env\"]):"
+      },
+      {
+        "line": 112,
+        "text": "            self.current_learning_iteration = it"
+      },
+      {
+        "line": 129,
+        "text": "                self.save(os.path.join(self.logger.log_dir, f\"model_{it}.pt\"))  # type: ignore"
+      },
+      {
+        "line": 133,
+        "text": "            self.save(os.path.join(self.logger.log_dir, f\"model_{self.current_learning_iteration}.pt\"))  # type: ignore"
+      },
+      {
+        "line": 139,
+        "text": "        saved_dict[\"iter\"] = self.current_learning_iteration"
+      },
+      {
+        "line": 143,
+        "text": "        self.logger.save_model(path, self.current_learning_iteration)"
+      },
+      {
+        "line": 160,
+        "text": "            self.current_learning_iteration = loaded_dict[\"iter\"]"
+      }
+    ],
+    "checkpoint_infos_keys": [
+      "env_state"
+    ],
+    "finite_actor": true
+  },
+  "existing_physx_evaluation": {
+    "report": "sim2sim/output/k1_recovery_sim2sim_physx_180s_tracked.json",
+    "checkpoint_sha256_matches": true,
+    "simulated_seconds": 180.0,
+    "episodes": 18,
+    "episodes_final_upright": 15,
+    "external_urdf": "/home/cx/k1_work/resources/K1/K1/K1_22dof.urdf",
+    "external_urdf_included": false
+  },
+  "snapshot": {
+    "original_files_downloaded": 202,
+    "original_bytes_downloaded": 73829672,
+    "hashes_verified": true,
+    "source_manifest": "REMOTE_SNAPSHOT_MANIFEST.json",
+    "modified_source_files": [
+      ".gitignore",
+      "README.md"
+    ],
+    "added_publication_files": [
+      ".gitattributes",
+      "README_UPSTREAM.md",
+      "TRAINING_STATUS.json"
+    ],
+    "source_python_files_changed": false,
+    "omitted": [
+      "virtual environment",
+      "caches",
+      "server .git",
+      "historical checkpoints and run directories",
+      "videos",
+      "diagnostic trajectory NPZ"
+    ]
+  },
+  "static_verification": {
+    "python_files_parsed": 41,
+    "python_syntax_passed": true,
+    "credential_pattern_findings": 0
+  },
+  "limitations": [
+    "Latest saved checkpoint in the specified directory; no ranking of intermediate checkpoint quality was performed.",
+    "The existing PhysX metrics are historical records; the PhysX simulation was not rerun in this review.",
+    "The external PhysX URDF and Isaac runtime are not included in this source snapshot."
+  ],
+  "existing_k1_tests": {
+    "command": "python -B -m pytest tests/test_getup_k1.py -q --disable-warnings -p no:cacheprovider",
+    "passed": 15,
+    "pytest_exit_code": 0,
+    "duration_seconds": 456.47,
+    "output": "PROJECT_TRAINING_PROCESSES=[]\n...............                                                          [100%]\n15 passed in 456.47s (0:07:36)\nPYTEST_EXIT_CODE=0",
+    "execution_note": "A SIGINT was requested after waiting for the supplemental CPU test process. The captured pytest summary reports 15 passed and PYTEST_EXIT_CODE=0; the outer command session ended with code -1."
+  },
+  "conclusion": {
+    "contains_trained_model": true,
+    "latest_completed_checkpoint_in_specified_directory": "logs/rsl_rl/k1_getup/2026-11-20_09-48-47_recovery/model_4998.pt",
+    "checkpoint_and_onnx_validated": true,
+    "basis": [
+      "All checkpoint paths and modification times were inventoried in the supplied directory.",
+      "The recovery log contains exactly 2000 iterations numbered 2999 through 4998, followed by rc=0.",
+      "The checkpoint saved iteration is 4998 and includes actor, critic, optimizer and environment state.",
+      "All eight exported actor weight/bias tensors exactly match the checkpoint.",
+      "All 15 existing K1 tests passed."
+    ],
+    "intermediate_checkpoint_quality_comparison_performed": false
+  }
+}

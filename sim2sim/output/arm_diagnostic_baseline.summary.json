@@ -1,0 +1,159 @@
+{
+  "file": "sim2sim/output/arm_diagnostic_baseline.npz",
+  "steps": 2000,
+  "dt": 0.005,
+  "arms": [
+    {
+      "joint": "Left_Shoulder_Pitch",
+      "range_rad": [
+        -1.698996901512146,
+        0.41978320479393005
+      ],
+      "physical_limit_rad": [
+        -2.950000047683716,
+        1.2000000476837158
+      ],
+      "peak_speed_rad_s": 40.80256271362305,
+      "tail_peak_speed_rad_s": 33.14230728149414,
+      "settle_peak_speed_rad_s": 10.641539573669434,
+      "peak_action_rad": 2.1198835372924805,
+      "target_out_of_limit_samples": 4,
+      "actual_out_of_limit_over_0_05rad_samples": 0,
+      "torque_saturated_samples": 97,
+      "fast_velocity_sign_flips": 596
+    },
+    {
+      "joint": "Left_Shoulder_Roll",
+      "range_rad": [
+        -1.7395168542861938,
+        1.5699999332427979
+      ],
+      "physical_limit_rad": [
+        -1.7400000095367432,
+        1.5700000524520874
+      ],
+      "peak_speed_rad_s": 20.018878936767578,
+      "tail_peak_speed_rad_s": 12.767121315002441,
+      "settle_peak_speed_rad_s": 3.1636159420013428,
+      "peak_action_rad": 3.0,
+      "target_out_of_limit_samples": 156,
+      "actual_out_of_limit_over_0_05rad_samples": 0,
+      "torque_saturated_samples": 19,
+      "fast_velocity_sign_flips": 317
+    },
+    {
+      "joint": "Left_Elbow_Pitch",
+      "range_rad": [
+        -1.9000002145767212,
+        1.9000003337860107
+      ],
+      "physical_limit_rad": [
+        -1.899999976158142,
+        1.899999976158142
+      ],
+      "peak_speed_rad_s": 37.191123962402344,
+      "tail_peak_speed_rad_s": 37.191123962402344,
+      "settle_peak_speed_rad_s": 27.26008415222168,
+      "peak_action_rad": 1.8163799047470093,
+      "target_out_of_limit_samples": 0,
+      "actual_out_of_limit_over_0_05rad_samples": 0,
+      "torque_saturated_samples": 1743,
+      "fast_velocity_sign_flips": 1931
+    },
+    {
+      "joint": "Left_Elbow_Yaw",
+      "range_rad": [
+        -1.077102780342102,
+        0.26338309049606323
+      ],
+      "physical_limit_rad": [
+        -2.25,
+        0.7799999713897705
+      ],
+      "peak_speed_rad_s": 20.7166748046875,
+      "tail_peak_speed_rad_s": 20.7166748046875,
+      "settle_peak_speed_rad_s": 17.85901641845703,
+      "peak_action_rad": 0.5665064454078674,
+      "target_out_of_limit_samples": 0,
+      "actual_out_of_limit_over_0_05rad_samples": 0,
+      "torque_saturated_samples": 20,
+      "fast_velocity_sign_flips": 979
+    },
+    {
+      "joint": "Right_Shoulder_Pitch",
+      "range_rad": [
+        -0.3884778618812561,
+        0.43940386176109314
+      ],
+      "physical_limit_rad": [
+        -2.950000047683716,
+        1.2000000476837158
+      ],
+      "peak_speed_rad_s": 40.08943557739258,
+      "tail_peak_speed_rad_s": 27.072229385375977,
+      "settle_peak_speed_rad_s": 12.766809463500977,
+      "peak_action_rad": 2.021979808807373,
+      "target_out_of_limit_samples": 4,
+      "actual_out_of_limit_over_0_05rad_samples": 0,
+      "torque_saturated_samples": 84,
+      "fast_velocity_sign_flips": 482
+    },
+    {
+      "joint": "Right_Shoulder_Roll",
+      "range_rad": [
+        -1.1370092630386353,
+        1.6556257009506226
+      ],
+      "physical_limit_rad": [
+        -1.5700000524520874,
+        1.7400000095367432
+      ],
+      "peak_speed_rad_s": 14.986970901489258,
+      "tail_peak_speed_rad_s": 14.986970901489258,
+      "settle_peak_speed_rad_s": 3.1662967205047607,
+      "peak_action_rad": 3.0,
+      "target_out_of_limit_samples": 56,
+      "actual_out_of_limit_over_0_05rad_samples": 0,
+      "torque_saturated_samples": 13,
+      "fast_velocity_sign_flips": 691
+    },
+    {
+      "joint": "Right_Elbow_Pitch",
+      "range_rad": [
+        -1.4288651943206787,
+        1.8636014461517334
+      ],
+      "physical_limit_rad": [
+        -1.899999976158142,
+        1.899999976158142
+      ],
+      "peak_speed_rad_s": 51.17487716674805,
+      "tail_peak_speed_rad_s": 51.17487716674805,
+      "settle_peak_speed_rad_s": 23.859970092773438,
+      "peak_action_rad": 1.025954246520996,
+      "target_out_of_limit_samples": 0,
+      "actual_out_of_limit_over_0_05rad_samples": 0,
+      "torque_saturated_samples": 1508,
+      "fast_velocity_sign_flips": 1822
+    },
+    {
+      "joint": "Right_Elbow_Yaw",
+      "range_rad": [
+        -0.29934629797935486,
+        1.463697075843811
+      ],
+      "physical_limit_rad": [
+        -0.7799999713897705,
+        2.25
+      ],
+      "peak_speed_rad_s": 33.83529281616211,
+      "tail_peak_speed_rad_s": 14.535198211669922,
+      "settle_peak_speed_rad_s": 12.60458755493164,
+      "peak_action_rad": 1.8552398681640625,
+      "target_out_of_limit_samples": 8,
+      "actual_out_of_limit_over_0_05rad_samples": 0,
+      "torque_saturated_samples": 20,
+      "fast_velocity_sign_flips": 1105
+    }
+  ]
+}

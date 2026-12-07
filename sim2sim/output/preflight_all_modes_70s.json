@@ -1,0 +1,86 @@
+{
+  "engine": "Isaac Sim / PhysX",
+  "isaac_sim_version": "5.1.0.0",
+  "checkpoint": "/home/cx/mjlab_playground_k1/logs/rsl_rl/k1_getup/2026-11-20_09-48-47_recovery/model_4998.pt",
+  "checkpoint_sha256": "a8eeb99b1f75ed1edfd6258f758bce5cba1752a5765d672dc8ae4f98f6ee9cb6",
+  "actor_vs_onnx_max_abs_error": 1.6689300537109375e-06,
+  "mjcf": "/home/cx/mjlab_playground_k1/src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/k1.xml",
+  "mjcf_sha256": "79619a21ac33b3654b9b9cae16f21e3d2c13ca32d1ce466eff54033c52d3f185",
+  "urdf": "/home/cx/k1_work/resources/K1/K1/K1_22dof.urdf",
+  "urdf_sha256": "9312ecc9dbd2424247d9d74c86eeb478e738dd994c787fd42116f4a4615e0a01",
+  "asset_parity": {
+    "total_mass_kg": 19.666,
+    "max_link_mass_error_kg": 0.0,
+    "max_joint_origin_error_m": 0.0,
+    "max_joint_axis_error": 0.0
+  },
+  "physx_self_collisions": true,
+  "physics_dt_s": 0.005,
+  "policy_dt_s": 0.02,
+  "simulated_seconds": 70.0,
+  "wall_seconds": 91.80988719197921,
+  "video": null,
+  "video_fps": null,
+  "frames_expected": 0,
+  "max_abs_action": 3.0,
+  "effort_clip_count": 29949,
+  "target_outside_limit_count": 11115,
+  "episodes": [
+    {
+      "episode": 1,
+      "mode": "back_drop",
+      "first_upright_s": 3.115,
+      "min_trunk_height_m": 0.05961202085018158,
+      "max_abs_action": 3.0,
+      "effort_clip_count": 4183
+    },
+    {
+      "episode": 2,
+      "mode": "front_drop",
+      "first_upright_s": 1.29,
+      "min_trunk_height_m": 0.06693681329488754,
+      "max_abs_action": 2.002553939819336,
+      "effort_clip_count": 4016
+    },
+    {
+      "episode": 3,
+      "mode": "left_side",
+      "first_upright_s": 2.37,
+      "min_trunk_height_m": 0.14818383753299713,
+      "max_abs_action": 3.0,
+      "effort_clip_count": 4586
+    },
+    {
+      "episode": 4,
+      "mode": "right_side",
+      "first_upright_s": 4.175,
+      "min_trunk_height_m": 0.14744645357131958,
+      "max_abs_action": 3.0,
+      "effort_clip_count": 4067
+    },
+    {
+      "episode": 5,
+      "mode": "tumble_pitch",
+      "first_upright_s": 1.125,
+      "min_trunk_height_m": 0.0608513280749321,
+      "max_abs_action": 3.0,
+      "effort_clip_count": 4381
+    },
+    {
+      "episode": 6,
+      "mode": "standing_push_x",
+      "first_upright_s": 1.005,
+      "min_trunk_height_m": 0.14144492149353027,
+      "max_abs_action": 2.659921169281006,
+      "effort_clip_count": 4790
+    },
+    {
+      "episode": 7,
+      "mode": "standing_push_y",
+      "first_upright_s": 1.005,
+      "min_trunk_height_m": 0.11834526062011719,
+      "max_abs_action": 2.6886651515960693,
+      "effort_clip_count": 3926
+    }
+  ]
+}

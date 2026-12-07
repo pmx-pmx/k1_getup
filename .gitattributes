@@ -1,0 +1,6 @@
+*.pt binary
+*.onnx binary
+*.STL binary
+*.stl binary
+*.png binary
+events.out.tfevents.* binary

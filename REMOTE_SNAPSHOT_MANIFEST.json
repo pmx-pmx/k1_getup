@@ -1,0 +1,1217 @@
+{
+  "root": "/home/cx/mjlab_playground_k1",
+  "files": [
+    {
+      "path": ".gitignore",
+      "size": 190,
+      "mtime_ns": 1795001216682876537,
+      "sha256": "4cb332c6e148eb23ae217efe955671553c899a3dced7f1f7c9f3685f83b295d1"
+    },
+    {
+      "path": ".python-version",
+      "size": 5,
+      "mtime_ns": 1795001216682876537,
+      "sha256": "02e735b3dfe1c32833eb550b7ff8ffa17f5f2bc3fa1e7bae61a8f5a3883ce398"
+    },
+    {
+      "path": "LICENSE",
+      "size": 11352,
+      "mtime_ns": 1795001216682876537,
+      "sha256": "8ca04d9dbbccd20f0f1842fb33e13949f9e57064b150dad36af8e7a751ca3321"
+    },
+    {
+      "path": "Makefile",
+      "size": 212,
+      "mtime_ns": 1795001216683876452,
+      "sha256": "5d286db5dabdd26f02d6c72e4c10fd9860089dbc9cafa072b523b2365d35c228"
+    },
+    {
+      "path": "README.md",
+      "size": 1901,
+      "mtime_ns": 1795001216683876452,
+      "sha256": "17c90a1213dd59fc9af1f715797029d1209a945d4958e0bc39795d170c40fff9"
+    },
+    {
+      "path": "README_K1.md",
+      "size": 18555,
+      "mtime_ns": 1795104300634122253,
+      "sha256": "781cffbdf1a20a02daaa3f8f5f576d995e2d50dab80554cd5ed76b21d2715427"
+    },
+    {
+      "path": "k1_recovery_model2999_20261120.log",
+      "size": 7006169,
+      "mtime_ns": 1795144848279999541,
+      "sha256": "e6d08a19ee07563283baaddff4d027f4b8ef0743d17b3f982099bce19052ba4f"
+    },
+    {
+      "path": "pyproject.toml",
+      "size": 1495,
+      "mtime_ns": 1795002511057308359,
+      "sha256": "e2268dfd989537485eb7b2ddfc3620e3e636dba822d9abe4625a887328c35114"
+    },
+    {
+      "path": "recovery_complete_sections.py",
+      "size": 4874,
+      "mtime_ns": 1795145561152027783,
+      "sha256": "150b14b4af4afce857cde8f0100d788b38914b45c1a8774e0b052815db5c1a73"
+    },
+    {
+      "path": "recovery_force_video.py",
+      "size": 6025,
+      "mtime_ns": 1795145074417594224,
+      "sha256": "eefeab32fff197588f4dc6ad4de94579ca6e3a4304cea2e6590dd4d45dfd1ec4"
+    },
+    {
+      "path": "recovery_multi_video.py",
+      "size": 8135,
+      "mtime_ns": 1795158217242828922,
+      "sha256": "80f8267d6072a372e815373ec0c61c4adb85c4ed7f299f54cdd59fb5f4ec1a6f"
+    },
+    {
+      "path": "uv.lock",
+      "size": 502929,
+      "mtime_ns": 1795002512146329776,
+      "sha256": "1fe4bf6632f64c810443657acb4ce9edb7df43b7f42201362f4f35a2067b9528"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "size": 1592,
+      "mtime_ns": 1795001216682876537,
+      "sha256": "614bbc74bb29aa5314302b068d100a1430ceec6e1c32b6077ffa88df2b26abfa"
+    },
+    {
+      "path": "evaluation/20261123/handover_extremes/capture_handover_extremes.py",
+      "size": 10369,
+      "mtime_ns": 1795440906879733646,
+      "sha256": "16d543236a093b3eca767e4655d87e13b6eeef2f23683707e98fcd369736b66b"
+    },
+    {
+      "path": "evaluation/20261123/handover_extremes/output/fall_max_fall_severity.png",
+      "size": 219833,
+      "mtime_ns": 1795440928697825130,
+      "sha256": "ace1d025a7004159462f254ea9f048d17218d3d20263fd1cb1bd16a8ef9222eb"
+    },
+    {
+      "path": "evaluation/20261123/handover_extremes/output/fall_min_fall_severity.png",
+      "size": 221437,
+      "mtime_ns": 1795440928360823626,
+      "sha256": "3be09fc86ea43af156b5b325344162ef26e9bc8e6062efe2e6f9624d09f5a0a7"
+    },
+    {
+      "path": "evaluation/20261123/handover_extremes/output/k1_handover_min_max_contact_sheet.png",
+      "size": 1007710,
+      "mtime_ns": 1795440929794830047,
+      "sha256": "0c2411beb304f234ba87bd3720d5e477092f024c610b1eb6c6a415c0f967f7c9"
+    },
+    {
+      "path": "evaluation/20261123/handover_extremes/output/k1_handover_min_max_metadata.json",
+      "size": 6068,
+      "mtime_ns": 1795440929795830051,
+      "sha256": "ab705ca262c10b93f6672d5aa34edc101867e4d9243e63aadfd8b65d33d9fd66"
+    },
+    {
+      "path": "evaluation/20261123/handover_extremes/output/kick_max_fall_severity.png",
+      "size": 208439,
+      "mtime_ns": 1795440928015822086,
+      "sha256": "0c21f964a722df822f37b569f9c845724a8feef75bd404dcc74b29503a071eb4"
+    },
+    {
+      "path": "evaluation/20261123/handover_extremes/output/kick_min_fall_severity.png",
+      "size": 220394,
+      "mtime_ns": 1795440927691820647,
+      "sha256": "4d5d8ee71a0b7f0ed428bf086c74cb79aeb9ca8d74fa186b176a0568d6b83942"
+    },
+    {
+      "path": "evaluation/20261123/handover_extremes/output/run_max_fall_severity.png",
+      "size": 235001,
+      "mtime_ns": 1795440927343819102,
+      "sha256": "8325ce429538cd17437d17e5b5045f84ba8db021cae8bfebf56a01b918540801"
+    },
+    {
+      "path": "evaluation/20261123/handover_extremes/output/run_min_fall_severity.png",
+      "size": 211265,
+      "mtime_ns": 1795440926991817540,
+      "sha256": "f2cf1f506679bc92e488bbd7243106d687265a2d679df68211d41da53b88eb4d"
+    },
+    {
+      "path": "evaluation/20261123/handover_extremes/output/walk_max_fall_severity.png",
+      "size": 212305,
+      "mtime_ns": 1795440926651816039,
+      "sha256": "1696071b1b4f5f29807fbe541510a7531a3d3f0e0a9a73ec6d6c0fd22ab7eb3a"
+    },
+    {
+      "path": "evaluation/20261123/handover_extremes/output/walk_min_fall_severity.png",
+      "size": 227689,
+      "mtime_ns": 1795440926314814552,
+      "sha256": "bbd43425d2b9fa7bead82f27bea549bc942dbd5e102f4004aa60ae112ab0401d"
+    },
+    {
+      "path": "logs/rsl_rl/k1_getup/2026-11-20_09-48-47_recovery/events.out.tfevents.1795139340.cx-Rack-Server.1883703.0",
+      "size": 8828024,
+      "mtime_ns": 1795144846233957981,
+      "sha256": "c008305b0e227921afac45dc12b6fa6a04a36d08e44cf423e6ee2388bdce413d"
+    },
+    {
+      "path": "logs/rsl_rl/k1_getup/2026-11-20_09-48-47_recovery/model_4998.onnx",
+      "size": 818897,
+      "mtime_ns": 1795168544800664748,
+      "sha256": "ce1b9d9adee03e06f5e17ca4378ae4e728b84c699c61f532c77ee4b2d0668878"
+    },
+    {
+      "path": "logs/rsl_rl/k1_getup/2026-11-20_09-48-47_recovery/model_4998.pt",
+      "size": 4915701,
+      "mtime_ns": 1795144846245958225,
+      "sha256": "a8eeb99b1f75ed1edfd6258f758bce5cba1752a5765d672dc8ae4f98f6ee9cb6"
+    },
+    {
+      "path": "logs/rsl_rl/k1_getup/2026-11-20_09-48-47_recovery/git/mjlab_playground_k1.diff",
+      "size": 22129,
+      "mtime_ns": 1795139340058648317,
+      "sha256": "67bf2a65e4be302d1e5a58902d9949e675d4ea456e35cfbc5c83de7b679313d1"
+    },
+    {
+      "path": "logs/rsl_rl/k1_getup/2026-11-20_09-48-47_recovery/params/agent.yaml",
+      "size": 1312,
+      "mtime_ns": 1795139339946645829,
+      "sha256": "eb85cf3bbdab877176227d5e1c0009d0a8814930d1888f128f36b3ee448d22c4"
+    },
+    {
+      "path": "logs/rsl_rl/k1_getup/2026-11-20_09-48-47_recovery/params/env.yaml",
+      "size": 33042,
+      "mtime_ns": 1795139339944645785,
+      "sha256": "b116f3677ed3e8f651d3d5e9e580beb49571793a7e1d7f2f04e6b752aa3d6a10"
+    },
+    {
+      "path": "sim2sim/isaaclab/diagnose_arm_motion.py",
+      "size": 2204,
+      "mtime_ns": 1795182795491527387,
+      "sha256": "ae5c5cb79f650553f9f2d200037b7773e46fd7fe98eceb772a31f6f918395b51"
+    },
+    {
+      "path": "sim2sim/isaaclab/sim2sim_isaaclab.py",
+      "size": 33238,
+      "mtime_ns": 1795181402742443265,
+      "sha256": "d33680bf62039f31ae66b6be99004b4409a8e688230f160a9e253835cdc97a2c"
+    },
+    {
+      "path": "sim2sim/isaaclab/summarize_arm_diagnostic.py",
+      "size": 1773,
+      "mtime_ns": 1795182761958599038,
+      "sha256": "d44cda9271efe0d3c08adae06753f973c3eb3aafabf74ef3c4f82b1590cf9db5"
+    },
+    {
+      "path": "sim2sim/output/arm_diagnostic_baseline.json",
+      "size": 1649,
+      "mtime_ns": 1795182727628634918,
+      "sha256": "91f8cc52d9a0d827d182fcd0338ea9504b9d80e29b9a434d79ae8728c76fd697"
+    },
+    {
+      "path": "sim2sim/output/arm_diagnostic_baseline.summary.json",
+      "size": 4792,
+      "mtime_ns": 1795182762370610521,
+      "sha256": "cc2c9c94d1a016fcd43397f548a28a0898d9d1392fb3c677e1ad709426ee7400"
+    },
+    {
+      "path": "sim2sim/output/arm_diagnostic_passive.json",
+      "size": 1625,
+      "mtime_ns": 1795182751004292948,
+      "sha256": "a491a524ef682030a38c0d8b36ed2b8f3dd0edfa98bf1ea17227e010c5951adf"
+    },
+    {
+      "path": "sim2sim/output/arm_diagnostic_passive.summary.json",
+      "size": 7186,
+      "mtime_ns": 1795182770874847136,
+      "sha256": "da99a4c0dbbd46544c2dba8fa951100096486975a9d73e000d6c352e3d355ced"
+    },
+    {
+      "path": "sim2sim/output/arm_diagnostic_passive_1ms.json",
+      "size": 1623,
+      "mtime_ns": 1795182813309015571,
+      "sha256": "bbcb011fa223a3b01bccede474286d712ecd24e12ea8114f1824dc277adbd29d"
+    },
+    {
+      "path": "sim2sim/output/arm_diagnostic_passive_1ms.summary.json",
+      "size": 4504,
+      "mtime_ns": 1795182814670052722,
+      "sha256": "463980645b7e7ebd110612028b4c1ef934b8f215fff5db819c743c0ea070a796"
+    },
+    {
+      "path": "sim2sim/output/k1_recovery_sim2sim_physx_180s.json",
+      "size": 10049,
+      "mtime_ns": 1795180809570728200,
+      "sha256": "7732a57358bc65c3b92a4c637714db05c484b984f1a4764cf5e9e3a8490e57ba"
+    },
+    {
+      "path": "sim2sim/output/k1_recovery_sim2sim_physx_180s_contact_sheet.png",
+      "size": 1823898,
+      "mtime_ns": 1795181192833538721,
+      "sha256": "4fbe7a822c01a2d41aec1867c9f0ae785e2a266ab24631d1c5a9d0bebe1cdf54"
+    },
+    {
+      "path": "sim2sim/output/k1_recovery_sim2sim_physx_180s_tracked.json",
+      "size": 10090,
+      "mtime_ns": 1795181841210803578,
+      "sha256": "480e6b6837d6b518537d614f22bfd4fb91bd20bae59d8562dc87f942b697ed78"
+    },
+    {
+      "path": "sim2sim/output/k1_recovery_sim2sim_physx_180s_tracked_qc.png",
+      "size": 782296,
+      "mtime_ns": 1795182051902877129,
+      "sha256": "c58b3217faf33e9fe97bd333654c51681ebebff4361259a61e24eba1ec1ddb87"
+    },
+    {
+      "path": "sim2sim/output/preflight_all_modes_70s.json",
+      "size": 2614,
+      "mtime_ns": 1795180294882470401,
+      "sha256": "f3e398e7a8fdd31cdc3513ac092dc7f813c476b18d670f503d25287f9b2a1b08"
+    },
+    {
+      "path": "sim2sim/output/smoke_5s.json",
+      "size": 975,
+      "mtime_ns": 1795179006529931904,
+      "sha256": "e5230902402ee95bee08195022038b4cf79728249a928b385d0ca4ee8aabf8ce"
+    },
+    {
+      "path": "sim2sim/output/smoke_5s_contact.png",
+      "size": 714728,
+      "mtime_ns": 1795179040843649288,
+      "sha256": "179aa002980fe95dfe4d5864004083e8bd6f65044f6abb35fc519830b2e2da35"
+    },
+    {
+      "path": "sim2sim/output/smoke_5s_noself.json",
+      "size": 1009,
+      "mtime_ns": 1795179213857251043,
+      "sha256": "2f114a2cf2610d0920199ce2ad446471b0edcc86c4097cc253579a4d3caa1597"
+    },
+    {
+      "path": "sim2sim/output/smoke_5s_noself_contact.png",
+      "size": 754337,
+      "mtime_ns": 1795179237987751633,
+      "sha256": "ea24684c97b9dbc7ef99a714450b12dcd31429cf0c8ab1de35f83dc831624686"
+    },
+    {
+      "path": "sim2sim/output/smoke_urdf_self_5s.json",
+      "size": 1406,
+      "mtime_ns": 1795180120908910690,
+      "sha256": "3fbffd05234268d0b9953a40d7bd3342180904f4f44f6032041d73dd754e5a70"
+    },
+    {
+      "path": "sim2sim/output/smoke_urdf_self_5s_contact.png",
+      "size": 756065,
+      "mtime_ns": 1795180141472331601,
+      "sha256": "8b322078d810004fe4786a1b7105f2bbef0e4d11cf631689b7f9ba7ec3b00819"
+    },
+    {
+      "path": "sim2sim/output/qc_frames/frame_01.png",
+      "size": 574234,
+      "mtime_ns": 1795181076694422073,
+      "sha256": "c59744b9352760dba77209a33d5d73d5be363875eec3f1f0dcf0edb107b08cb1"
+    },
+    {
+      "path": "sim2sim/output/qc_frames/frame_02.png",
+      "size": 578643,
+      "mtime_ns": 1795181077078429009,
+      "sha256": "f6ccab7919707d774c7a9f4e035c0b7bb26dd238941d7f5555f680120eee0f8f"
+    },
+    {
+      "path": "sim2sim/output/qc_frames/frame_03.png",
+      "size": 544061,
+      "mtime_ns": 1795181077412435042,
+      "sha256": "e6673a936cd0bb8bea450f177d90d3ed66cd2df6dd8f3a3d6aa86c096816b991"
+    },
+    {
+      "path": "sim2sim/output/qc_frames/frame_04.png",
+      "size": 559189,
+      "mtime_ns": 1795181077778441653,
+      "sha256": "c736e6428404a6b4c5c1b7b821aa433d4bb1b252d1861443989e14e4cc0bcf9b"
+    },
+    {
+      "path": "sim2sim/output/qc_frames/frame_05.png",
+      "size": 552459,
+      "mtime_ns": 1795181078111447668,
+      "sha256": "edd71fd3b425e7e32bc38a94a41de19334d0493643e9e664457dfa19dfe546d8"
+    },
+    {
+      "path": "sim2sim/output/qc_frames/frame_06.png",
+      "size": 566673,
+      "mtime_ns": 1795181078469454136,
+      "sha256": "4a68a01daddcb8520318ec2d6cd0fc94e549bdedb9043d9fd7692e288686b03a"
+    },
+    {
+      "path": "sim2sim/output/qc_frames/frame_07.png",
+      "size": 554735,
+      "mtime_ns": 1795181078820460477,
+      "sha256": "a55846132ff497fcd0ad96f0b0d75994320111e59260b8ea9892b9f57f239dcb"
+    },
+    {
+      "path": "sim2sim/output/qc_frames/frame_08.png",
+      "size": 565657,
+      "mtime_ns": 1795181079193467217,
+      "sha256": "169a46ff580b7022b3ea47b7aa1e7249da9fa28e844e1c2c9fc0d3222b114d8c"
+    },
+    {
+      "path": "sim2sim/output/qc_frames/frame_09.png",
+      "size": 558199,
+      "mtime_ns": 1795181079525473216,
+      "sha256": "88e7e6b8972a2669d9e861e49769c5d43140e06587f83fc42de97672846e8b51"
+    },
+    {
+      "path": "sim2sim/output/qc_frames/frame_10.png",
+      "size": 549202,
+      "mtime_ns": 1795181079895479902,
+      "sha256": "27565bcd6ddc77cecd74fc1aa503b839c182a4bdb2ea6e6954e55cd6ff0d0bbf"
+    },
+    {
+      "path": "sim2sim/output/qc_frames/frame_11.png",
+      "size": 558874,
+      "mtime_ns": 1795181080241486154,
+      "sha256": "023de61409defd824d75183e98118b2c1888b17cd7f83daee6340eb39dc2a149"
+    },
+    {
+      "path": "sim2sim/output/qc_frames/frame_12.png",
+      "size": 525624,
+      "mtime_ns": 1795181080631493203,
+      "sha256": "aa221e93dcaf9386f2e9280850e1e3bdd5470a3f5b6a014e3d3c227258c2028a"
+    },
+    {
+      "path": "sim2sim/output/qc_frames/frame_13.png",
+      "size": 566874,
+      "mtime_ns": 1795181080973499384,
+      "sha256": "8705a92abc556b10d87ad20c87fea66c5a5a2af74de7562aaa9de411b48c8fc9"
+    },
+    {
+      "path": "sim2sim/output/qc_frames/frame_14.png",
+      "size": 563049,
+      "mtime_ns": 1795181081353506252,
+      "sha256": "5e94190bed20dbfa598a141d78bae40583ebb370804553e176c518ea8677ea39"
+    },
+    {
+      "path": "sim2sim/output/qc_frames/frame_15.png",
+      "size": 566759,
+      "mtime_ns": 1795181081804514404,
+      "sha256": "782d79dddf13e34929e932dc7a409cd502f013c42cfc014434541ea230576e58"
+    },
+    {
+      "path": "sim2sim/output/qc_frames/frame_16.png",
+      "size": 533835,
+      "mtime_ns": 1795181082242522322,
+      "sha256": "f73baa2079a8a1b21834e1e443ec3b4f7c9346579aed42330faf08d96baaf7ed"
+    },
+    {
+      "path": "sim2sim/output/qc_tracked/frame_01.png",
+      "size": 530983,
+      "mtime_ns": 1795182050103842248,
+      "sha256": "3cb4860092dd8d62194446cbfea0021005fc2d4966b7a295ea613cac6b4b365f"
+    },
+    {
+      "path": "sim2sim/output/qc_tracked/frame_02.png",
+      "size": 611509,
+      "mtime_ns": 1795182050571851322,
+      "sha256": "e2244b8a5a8b0eed0325ec064a572539c205c6107008f5e63c08c2350f133e7e"
+    },
+    {
+      "path": "sim2sim/output/qc_tracked/frame_03.png",
+      "size": 562224,
+      "mtime_ns": 1795182051060860803,
+      "sha256": "b7988a957e68d488026f59206e324f9b2ff61cebdb2551d379b3835e61a4f6cc"
+    },
+    {
+      "path": "sim2sim/output/qc_tracked/frame_04.png",
+      "size": 548781,
+      "mtime_ns": 1795182051568870653,
+      "sha256": "03c01010c8f69aba090581dca8c55a1be03e198805ba8ea84708402f72b7c778"
+    },
+    {
+      "path": "src/mjlab_playground/__init__.py",
+      "size": 247,
+      "mtime_ns": 1795073961151624660,
+      "sha256": "db0d7a67032ab265cd32427a6451fb1a5123b28e74e4e78fba07bf9af1d30d53"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/__init__.py",
+      "size": 0,
+      "mtime_ns": 1795001216683876452,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/__init__.py",
+      "size": 226,
+      "mtime_ns": 1795001216683876452,
+      "sha256": "78c70299a0ab7b64c69ce1c16be9ad1029d62d8d1dbe1279e9550366d6750e98"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/__init__.py",
+      "size": 27,
+      "mtime_ns": 1795073960811617340,
+      "sha256": "5be3c8b4cb34e9b94538d0d5e05f16d55a0fca187295a4a491324f67fc1d7785"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/k1_constants.py",
+      "size": 5995,
+      "mtime_ns": 1795073956384522033,
+      "sha256": "9944c1bb7363f70bf89014537f20c48bedb5194103145c633cbbbf296ba51099"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/k1.xml",
+      "size": 18069,
+      "mtime_ns": 1795073956451523476,
+      "sha256": "79619a21ac33b3654b9b9cae16f21e3d2c13ca32d1ce466eff54033c52d3f185"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Head_1.STL",
+      "size": 509184,
+      "mtime_ns": 1795073956614526985,
+      "sha256": "9ab00ca2c2ae9b27cdd54cdbbe7d9e50b1873f5815163aef5d719beceb445c96"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Head_2.STL",
+      "size": 1502334,
+      "mtime_ns": 1795073956893532991,
+      "sha256": "ae8f81b864fd0f16efaab6b0ee697a0fd80e54c2bd38f48526a326bc03085020"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Head_2_Collision.STL",
+      "size": 4684,
+      "mtime_ns": 1795073956934533874,
+      "sha256": "267b252c5ea867910ec536fdbe47def43133b743a53af1a813277fa064395d52"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Head_2_ZED.STL",
+      "size": 4445234,
+      "mtime_ns": 1795073957541546941,
+      "sha256": "af0568dcba894d67b8fa3184569db0d64020e3bef7ab40b2684ffc6458e8c666"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/K1_left_foot.STL",
+      "size": 428784,
+      "mtime_ns": 1795073957719550773,
+      "sha256": "cd848125142f37ac2f1513b01286057d270839912cac1e5525c66de527895ba8"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/K1logo.STL",
+      "size": 150584,
+      "mtime_ns": 1795073957626548771,
+      "sha256": "93aab425a2e953fdd1c704ce9d9a4fb8d8431da9cc0cc4d2648838b11c47b487"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/L1_XX_Ball.STL",
+      "size": 117684,
+      "mtime_ns": 1795073957771551893,
+      "sha256": "1e668ea0d7e1b42f83c2de6f2a01682d18c420bef56a334d6842e17226964deb"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/L1_X_Ball.STL",
+      "size": 117684,
+      "mtime_ns": 1795073957841553400,
+      "sha256": "48036910b576cc3536945fcad2963f0fb1e39c0a7749586ef2ed127217271eb1"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/L1_Y_Ball.STL",
+      "size": 117684,
+      "mtime_ns": 1795073957902554713,
+      "sha256": "48036910b576cc3536945fcad2963f0fb1e39c0a7749586ef2ed127217271eb1"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/L2_XX_Ball.STL",
+      "size": 117684,
+      "mtime_ns": 1795073957953555811,
+      "sha256": "9008bd32fb3d396f00c5f6ae34def57c04ad4f0a65365389ac5cb0c3131a1e5e"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/L2_X_Ball.STL",
+      "size": 117684,
+      "mtime_ns": 1795073958013557102,
+      "sha256": "39c0db9c3689ac195efdc441ef1ec5ac7d481692e54d73f5f55ff0a623ee3685"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/L2_Y_Ball.STL",
+      "size": 117684,
+      "mtime_ns": 1795073958062558157,
+      "sha256": "39c0db9c3689ac195efdc441ef1ec5ac7d481692e54d73f5f55ff0a623ee3685"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Left_Ankle_Cross.STL",
+      "size": 105984,
+      "mtime_ns": 1795073958121559428,
+      "sha256": "1798cb3b9721d82c913ce4b0080da9c0eaa69749445bc4a8d6f13dc6a69da232"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Left_Arm_1.STL",
+      "size": 142584,
+      "mtime_ns": 1795073958182560741,
+      "sha256": "e1a6de4b34f17260daa09b81aa3bc115d450787b808190aca286073b45540775"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Left_Arm_2.STL",
+      "size": 1258184,
+      "mtime_ns": 1795073958452566553,
+      "sha256": "b5861bc9f6119baf50f131bbc4f6420867e63c7c1de31792d1e788cac70ad8ae"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Left_Arm_3.STL",
+      "size": 147484,
+      "mtime_ns": 1795073958544568534,
+      "sha256": "5424bdfedad4e70edc2dab6587bf0062c44489768c6e53ba4c2e58d700267f78"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Left_Arm_4.STL",
+      "size": 117584,
+      "mtime_ns": 1795073958624570256,
+      "sha256": "e7de1dc79b85b23792eaf8d49688891876f46b4eab7234f2513ae9e241a72b14"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Left_Crank_Down.STL",
+      "size": 374384,
+      "mtime_ns": 1795073958682571505,
+      "sha256": "6029af63bb74aef9cdc6591d42d03820ed66c4229a8d71205cf787a00d18d2af"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Left_Crank_Up.STL",
+      "size": 374384,
+      "mtime_ns": 1795073958745572861,
+      "sha256": "8be37024b0668c6c6968845dda90d3b0ae463f0a1d78940ab796782c8b492903"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Left_Foot.STL",
+      "size": 2244834,
+      "mtime_ns": 1795073958886575897,
+      "sha256": "1a391f4b3b87a27726e09f15f6d2ce7795c702c13c0d76307d4756d8aeaadde3"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Left_Foot_Collision.STL",
+      "size": 3084,
+      "mtime_ns": 1795073958922576672,
+      "sha256": "1b61d43d5ab1f4ddc2c70cc099a8f3e419c97139759b184e5eb49ba8c3d22375"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Left_Foot_old.STL",
+      "size": 661684,
+      "mtime_ns": 1795073959011578588,
+      "sha256": "8dd6582601ad0679683b2c3cb4253adf630893ac43f3a131c62dd75c3d9d9a74"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Left_Hip_Pitch.STL",
+      "size": 132784,
+      "mtime_ns": 1795073959072579901,
+      "sha256": "ca604e643aaf41ec4d05c8a13ff66ce39587f9d80be7268376c2a6368decd55f"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Left_Hip_Roll.STL",
+      "size": 37584,
+      "mtime_ns": 1795073959124581021,
+      "sha256": "aa278205ca751295c3d073ca3ddf682762a66218e6e5f239a22109b1d8f5ecf9"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Left_Hip_Yaw.STL",
+      "size": 211384,
+      "mtime_ns": 1795073959171582033,
+      "sha256": "2d8ed37c3a7c954937d5e3b462869f93292e4c4b76047fd4667380fedd3d66d2"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Left_Link_Long.STL",
+      "size": 181584,
+      "mtime_ns": 1795073959220583087,
+      "sha256": "df3ee938304e26bd752bb31a571896e08445a8e2232c8977e20c56f55d75bb92"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Left_Link_Short.STL",
+      "size": 188584,
+      "mtime_ns": 1795073959281584401,
+      "sha256": "8b6dd6f8cc8a6c7cbb344390b5171ec21b878d4a929b0285864751898cff5e9d"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Left_Shank.STL",
+      "size": 314184,
+      "mtime_ns": 1795073959336585585,
+      "sha256": "0e99f5850ba752492a7d5fa0fb066efae03823cb4020e7e57a38e652a34be85c"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/R1_XX_Ball.STL",
+      "size": 117684,
+      "mtime_ns": 1795073959381586554,
+      "sha256": "ec00f40d361b80aec85a24d5899424266ffd116f62426f1dbfbc6b29999525dc"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/R1_X_Ball.STL",
+      "size": 117684,
+      "mtime_ns": 1795073959432587652,
+      "sha256": "cc8889f243a7b3966b675961164cbbb50bb83d0ab832049f0d7d92335cbe43d2"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/R1_Y_Ball.STL",
+      "size": 117684,
+      "mtime_ns": 1795073959481588706,
+      "sha256": "cc8889f243a7b3966b675961164cbbb50bb83d0ab832049f0d7d92335cbe43d2"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/R2_XX_Ball.STL",
+      "size": 117684,
+      "mtime_ns": 1795073959533589826,
+      "sha256": "7baa5dc5f93dea8bfc8997ebf58abbf41907b6984b05db3ad9ebca3ea9fd58f6"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/R2_X_Ball.STL",
+      "size": 117684,
+      "mtime_ns": 1795073959577590773,
+      "sha256": "f3254f620659e20503e6b386a23b577fa3882409aa7ba819a786a441dba1e2a4"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/R2_Y_Ball.STL",
+      "size": 117684,
+      "mtime_ns": 1795073959621591721,
+      "sha256": "f3254f620659e20503e6b386a23b577fa3882409aa7ba819a786a441dba1e2a4"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Right_Ankle_Cross.STL",
+      "size": 105984,
+      "mtime_ns": 1795073959671592797,
+      "sha256": "fd59798e9b4b55661372b601db3dbec9ef5567256b631c3d679a2e3446638256"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Right_Arm_1.STL",
+      "size": 142084,
+      "mtime_ns": 1795073959723593916,
+      "sha256": "1dc1518437d0b2de09d7c559d13f620ee4910b985ca0b70cb387f29fad67a7d6"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Right_Arm_2.STL",
+      "size": 1222784,
+      "mtime_ns": 1795073959811595811,
+      "sha256": "2f7f4bf14aac5fdb06974c2336be24b5f5577b069a6e0a36e98a443779bb15cc"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Right_Arm_3.STL",
+      "size": 216234,
+      "mtime_ns": 1795073959863596930,
+      "sha256": "e3ae9cbd20736f4c3b29b2a455b07d8a59e6c093258d467fc20ecd4dc4b7486d"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Right_Arm_4.STL",
+      "size": 117884,
+      "mtime_ns": 1795073959913598007,
+      "sha256": "4a70e0006cc89bfeacb9b825821cdf715113b9cf7d267de6fe4b64ad3e5b9aad"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Right_Crank_Down.STL",
+      "size": 374384,
+      "mtime_ns": 1795073959967599169,
+      "sha256": "f04e3b5badf9c5f84bfa386bae2852be80481ec56f8f97ce7bfb2f8d6d0c80aa"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Right_Crank_Up.STL",
+      "size": 155984,
+      "mtime_ns": 1795073960011600117,
+      "sha256": "1fab2a0a32fc4395aa254482b51e8c18e3223b0d0d051b3abcabf0da78794c5d"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Right_Foot.STL",
+      "size": 2245984,
+      "mtime_ns": 1795073960142602937,
+      "sha256": "059b969922a9a31eb40828206070731d3612453f3aa3c2559702c566abb4b0fd"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Right_Foot_Collision.STL",
+      "size": 3084,
+      "mtime_ns": 1795073960184603841,
+      "sha256": "93a9eb7405fe31e418fca46dbe242fe3820a2d4ae66011aa45bfaeb3d3dc900f"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Right_Foot_old.STL",
+      "size": 661684,
+      "mtime_ns": 1795073960243605111,
+      "sha256": "09d148b13607357b9624087f97313ca7629113cc13ea8f31dd11f92aacabd5cb"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Right_Hip_Pitch.STL",
+      "size": 132784,
+      "mtime_ns": 1795073960291606145,
+      "sha256": "ab6052ca8f6a2ddf75ad536e3daf51024cbd8f6b9fa5ca36a8ac966347d850ac"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Right_Hip_Roll.STL",
+      "size": 37584,
+      "mtime_ns": 1795073960341607221,
+      "sha256": "9655e49b0ae12366eb8dba28dcc9593d63d6ec7a8431d90dc692041c8bb74765"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Right_Hip_Yaw.STL",
+      "size": 211284,
+      "mtime_ns": 1795073960394608362,
+      "sha256": "dd54f3cd1cdbaead210692a4cd4e131a1b696ceefd9715ab1eb6a8e9f44d88aa"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Right_Link_Long.STL",
+      "size": 181584,
+      "mtime_ns": 1795073960443609417,
+      "sha256": "fd8474e54cc1738247b3ac7841f171fe1befe21918e5aa7e458c6a6cf9a2f151"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Right_Link_Short.STL",
+      "size": 188584,
+      "mtime_ns": 1795073960532611333,
+      "sha256": "13fc390e6a225f057090b7185b9a1fc6cfb664bd159cadcdd8e041cb60e5650f"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Right_Shank.STL",
+      "size": 314284,
+      "mtime_ns": 1795073960597612733,
+      "sha256": "6a7e831055148894ba623bf8d2eca27f2cef32e324819566c39e33cb12c0b4f9"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Trunk_1.STL",
+      "size": 247484,
+      "mtime_ns": 1795073960652613917,
+      "sha256": "9a48b7fc366dac059c1a0a446abbf6fe205cacce034c4e72f9ba6e256e6ff648"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Trunk_2.STL",
+      "size": 128384,
+      "mtime_ns": 1795073960703615015,
+      "sha256": "2a6c08aa314083f834d0a15c0028124c9778e6593aca150f7e45e6469dd5cf39"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_k1/xmls/meshes/Trunk_Collision.STL",
+      "size": 3084,
+      "mtime_ns": 1795073960742615854,
+      "sha256": "67f6c63d8e42cf610c94668531678f8413606b820667ac133aa12ac159ef2894"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_t1/__init__.py",
+      "size": 27,
+      "mtime_ns": 1795001216683876452,
+      "sha256": "85ce02a8642e56d7efaf60222edc4903a70b413808bcd4a265beb2e8254b27d9"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_t1/t1_constants.py",
+      "size": 5013,
+      "mtime_ns": 1795001216684876366,
+      "sha256": "5ae8f9c2f294834741c424a5d90312cf8e5b2370db7adcb4a567a26196cc42b7"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_t1/xmls/t1.xml",
+      "size": 14568,
+      "mtime_ns": 1795001216762869695,
+      "sha256": "e2054101b11130006e3adc7b30bb45f4b081629db1ccc829be1266340607b5cf"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_t1/xmls/assets/AL1.stl",
+      "size": 373884,
+      "mtime_ns": 1795001216688876024,
+      "sha256": "43f5d268152b3c169d34731545ddfa2a510a7e16f209a2a80f8ba9ae0e1a40aa"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_t1/xmls/assets/AL2.stl",
+      "size": 317584,
+      "mtime_ns": 1795001216692875682,
+      "sha256": "4bca60adb29c73f701350abd23e8a8d660dc61e87c5163a80157650dd3ad88c3"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_t1/xmls/assets/AL3.stl",
+      "size": 751184,
+      "mtime_ns": 1795001216700874998,
+      "sha256": "bfdf5611dfe90f8e02b07b037c36a244f4ce7184b45113371ef46e624fb30854"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_t1/xmls/assets/AR1.stl",
+      "size": 374984,
+      "mtime_ns": 1795001216704874655,
+      "sha256": "6dbbd3dab4486600747be9d0e7f8523d67bf00d24d0dc9c23db1766c4d808fcf"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_t1/xmls/assets/AR2.stl",
+      "size": 317584,
+      "mtime_ns": 1795001216707874399,
+      "sha256": "0499136785fe1bc0289d9e503e1e0ea48f5a63420a2e45b0fcd9e6b3bcf8f999"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_t1/xmls/assets/AR3.stl",
+      "size": 751184,
+      "mtime_ns": 1795001216715873715,
+      "sha256": "92330bd8286fe420fb76949ee4c5d5bdec2e6bb30426acdc4d6fae9257464631"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_t1/xmls/assets/Ankle_Cross_Left.stl",
+      "size": 59084,
+      "mtime_ns": 1795001216716873629,
+      "sha256": "e6ec38741838475834c147f2ad18196c0254741e602c2b676f888fd12b5d7981"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_t1/xmls/assets/Ankle_Cross_Right.stl",
+      "size": 59084,
+      "mtime_ns": 1795001216716873629,
+      "sha256": "b15d91f0f2470fc4d5634db906a3d7efaf1f700302e6671824494da8faf50308"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_t1/xmls/assets/H1.stl",
+      "size": 129084,
+      "mtime_ns": 1795001216718873458,
+      "sha256": "527a2e426db4e3d476a195754764b7f9565a950b809a34e47618f177b139c3f2"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_t1/xmls/assets/H2.stl",
+      "size": 237184,
+      "mtime_ns": 1795001216720873287,
+      "sha256": "9cbf4fe83a721c809de65b1f0d0a379314f4523f7e2f8af7f0edc27c2ce385aa"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_t1/xmls/assets/Hip_Pitch_Left.stl",
+      "size": 64584,
+      "mtime_ns": 1795001216721873202,
+      "sha256": "7bcb8be569aeb5379cb75a0827d682bc1d73a52a7f515d3aeffece43842c33c9"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_t1/xmls/assets/Hip_Pitch_Right.stl",
+      "size": 64184,
+      "mtime_ns": 1795001216721873202,
+      "sha256": "054d579c3c6ccc1f97aaf1461d802dec748ce1bf26c6fdd289283a2d0dbb2032"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_t1/xmls/assets/Hip_Roll_Left.stl",
+      "size": 57784,
+      "mtime_ns": 1795001216722873116,
+      "sha256": "72dbd65bdb4e87444c8e538474f631d63bf8c0960922517456b8cf2be9e1d0f0"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_t1/xmls/assets/Hip_Roll_Right.stl",
+      "size": 57784,
+      "mtime_ns": 1795001216722873116,
+      "sha256": "d715a7649ea4bf20d7ee17b3a57bae31732e467b9da1053fee2242c90f50980f"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_t1/xmls/assets/Hip_Yaw_Left.stl",
+      "size": 140684,
+      "mtime_ns": 1795001216724872945,
+      "sha256": "d588e0467094811e74ae1962fcb0eb669f9b50b74022e96a738bdc8e807e03a7"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_t1/xmls/assets/Hip_Yaw_Right.stl",
+      "size": 140684,
+      "mtime_ns": 1795001216725872859,
+      "sha256": "5135f2fd5707364583d283e2fb21845054f3548c224f48e1f0a3d78ed3453497"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_t1/xmls/assets/Shank_Left.stl",
+      "size": 492684,
+      "mtime_ns": 1795001216730872432,
+      "sha256": "6ae8dd7f88cb70a4a3cb3972cad4035a76f1604fd73ea66e285da553b3703c40"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_t1/xmls/assets/Shank_Right.stl",
+      "size": 493284,
+      "mtime_ns": 1795001216734872090,
+      "sha256": "dc66a8a0e2e31e413884a053e427d9b5007bef4508986587916a638a8a448599"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_t1/xmls/assets/Trunk.stl",
+      "size": 329384,
+      "mtime_ns": 1795001216737871833,
+      "sha256": "39d9610b23ef8ac7ea4343231a499f9c485903bede62df9729a2cd1254fede8f"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_t1/xmls/assets/Waist.stl",
+      "size": 388684,
+      "mtime_ns": 1795001216739871662,
+      "sha256": "2fe0a9ccfc284beca402e554db38e83022592192afa00f02db13cb374ffe9fbc"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_t1/xmls/assets/left_foot_link.stl",
+      "size": 979684,
+      "mtime_ns": 1795001216747870978,
+      "sha256": "82d653e30c0ae2e588c3c539266c9a1fee20e711448e13598f25384c7dc562ca"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_t1/xmls/assets/left_hand_link.stl",
+      "size": 435884,
+      "mtime_ns": 1795001216750870721,
+      "sha256": "34df992aed438446481cfa20e78327810cd5cc5ecbb4a6f32ba2bf625462f53d"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_t1/xmls/assets/right_foot_link.stl",
+      "size": 979684,
+      "mtime_ns": 1795001216760869866,
+      "sha256": "78440aa4bab7c397b8e507431b44b814e4cb89db0d03455f83ae54e3157cf15b"
+    },
+    {
+      "path": "src/mjlab_playground/asset_zoo/robots/booster_t1/xmls/assets/right_hand_link.stl",
+      "size": 435284,
+      "mtime_ns": 1795001216762869695,
+      "sha256": "c5a73e493e17db7611a81785f80c01167f51018271b4042f72fa8d2351d8b0eb"
+    },
+    {
+      "path": "src/mjlab_playground/getup/__init__.py",
+      "size": 52,
+      "mtime_ns": 1795001216763869609,
+      "sha256": "b988c94ad846728d117cd9dc09cf8b11955e93f2174583e90d8beddd79d10128"
+    },
+    {
+      "path": "src/mjlab_playground/getup/getup_env_cfg.py",
+      "size": 6919,
+      "mtime_ns": 1795001216763869609,
+      "sha256": "7bc644c3fae725a9f00ce79adfa9bcb14f2266fb6b38f627e63605653fbc64b3"
+    },
+    {
+      "path": "src/mjlab_playground/getup/config/__init__.py",
+      "size": 0,
+      "mtime_ns": 1795001216763869609,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "src/mjlab_playground/getup/config/go1/__init__.py",
+      "size": 358,
+      "mtime_ns": 1795001216763869609,
+      "sha256": "cbe76e4e7322911bebb9219c67abd7e1a5f7d0c2ca9da455e3fc3950c92f6595"
+    },
+    {
+      "path": "src/mjlab_playground/getup/config/go1/env_cfgs.py",
+      "size": 3640,
+      "mtime_ns": 1795001216763869609,
+      "sha256": "2933669c97f2206f328211e44a1e9079bc3440f9ae9e7c482c86c7922b8200b5"
+    },
+    {
+      "path": "src/mjlab_playground/getup/config/go1/rl_cfg.py",
+      "size": 1181,
+      "mtime_ns": 1795001216763869609,
+      "sha256": "fc6157dbcf2dcc75dc23b5885c96a97a254d86c682d19b1f0c0bdb8d3fc4980b"
+    },
+    {
+      "path": "src/mjlab_playground/getup/config/k1/__init__.py",
+      "size": 1229,
+      "mtime_ns": 1795104300668122894,
+      "sha256": "1d65653d939c1612e9e83cc1ef2d52ff84d1a43504347e2f228ea5bb3426779c"
+    },
+    {
+      "path": "src/mjlab_playground/getup/config/k1/env_cfgs.py",
+      "size": 16532,
+      "mtime_ns": 1795104300642122404,
+      "sha256": "36e5e46b21e2e1f9be85b978a5f7fb76bf8b78b82c4210463d278136b77fa41b"
+    },
+    {
+      "path": "src/mjlab_playground/getup/config/k1/export_onnx.py",
+      "size": 3042,
+      "mtime_ns": 1795104300644122441,
+      "sha256": "5c4de86ca0a9a19cd6923f52034c3bb56ffe8d12594d27be5a1dd8f94a912158"
+    },
+    {
+      "path": "src/mjlab_playground/getup/config/k1/handover_kin.py",
+      "size": 25211,
+      "mtime_ns": 1795104300647122498,
+      "sha256": "0898360bd68cbab8d395cf774e318c712072d67cd63837422e002e76c62a162b"
+    },
+    {
+      "path": "src/mjlab_playground/getup/config/k1/handover_test.py",
+      "size": 7889,
+      "mtime_ns": 1795104300650122554,
+      "sha256": "9ecc0d93db27c25b82a945cf6c3ae11648c38c90c950599343813da0de9d5a6e"
+    },
+    {
+      "path": "src/mjlab_playground/getup/config/k1/push.py",
+      "size": 21663,
+      "mtime_ns": 1795104300653122611,
+      "sha256": "8197c711e84822d17f9337137080dd1c1ace18e707ac997718050fcc72b1d1ec"
+    },
+    {
+      "path": "src/mjlab_playground/getup/config/k1/push_test.py",
+      "size": 18127,
+      "mtime_ns": 1795104300656122668,
+      "sha256": "7e71a34d809ae61bb6521e3e7ec816a8c441143057467cc1acfa00afe2a87037"
+    },
+    {
+      "path": "src/mjlab_playground/getup/config/k1/recovery.py",
+      "size": 21420,
+      "mtime_ns": 1795104300659122724,
+      "sha256": "c9a73f2b3363701287740f02d9d2423aad032b68d1e5fc77c0013fc8d7d5bea6"
+    },
+    {
+      "path": "src/mjlab_playground/getup/config/k1/recovery_env_cfg.py",
+      "size": 5261,
+      "mtime_ns": 1795104300661122762,
+      "sha256": "91ae28021fadbae9cf6d89f2322aa9831205fae88da4d959e07626e5375b691f"
+    },
+    {
+      "path": "src/mjlab_playground/getup/config/k1/recovery_switch.py",
+      "size": 7178,
+      "mtime_ns": 1795104300664122818,
+      "sha256": "2d396aefa71c51da27a3ee709cef45c9d40576e6c48706d6a4ebc96437f5b933"
+    },
+    {
+      "path": "src/mjlab_playground/getup/config/k1/rl_cfg.py",
+      "size": 2319,
+      "mtime_ns": 1795104300666122856,
+      "sha256": "6b61e39524977bc6db583ba2ebc3950b353ec5500462c7b74a8eecc829a2da8a"
+    },
+    {
+      "path": "src/mjlab_playground/getup/config/t1/__init__.py",
+      "size": 352,
+      "mtime_ns": 1795001216763869609,
+      "sha256": "2dd13052cb88489db22116c64617b2d20e313d64839729bf788c8580541eb618"
+    },
+    {
+      "path": "src/mjlab_playground/getup/config/t1/env_cfgs.py",
+      "size": 5504,
+      "mtime_ns": 1795001216763869609,
+      "sha256": "c019304850c956ba668e07bdee431011e5514efe539e67ca7e2796ab98177b90"
+    },
+    {
+      "path": "src/mjlab_playground/getup/config/t1/rl_cfg.py",
+      "size": 1177,
+      "mtime_ns": 1795001216763869609,
+      "sha256": "b4aab34014f3c406e03c4bfc299bb04f46306e57769c7b7ecf28a544f5f44b08"
+    },
+    {
+      "path": "src/mjlab_playground/getup/mdp/__init__.py",
+      "size": 202,
+      "mtime_ns": 1795001216763869609,
+      "sha256": "ba82e9de4ff6bdd3106c3643a668c36295a6649b48c70eec4987f666be4941c5"
+    },
+    {
+      "path": "src/mjlab_playground/getup/mdp/actions.py",
+      "size": 2004,
+      "mtime_ns": 1795001216763869609,
+      "sha256": "0928a210240afb50c343093c8264ececa466be67f7bf3f31f4744cedf8ac85c6"
+    },
+    {
+      "path": "src/mjlab_playground/getup/mdp/events.py",
+      "size": 3787,
+      "mtime_ns": 1795001216763869609,
+      "sha256": "ae496295985eb7756ae8ef61911dfece0ff45ce0da43b50da767aecee14e8f39"
+    },
+    {
+      "path": "src/mjlab_playground/getup/mdp/rewards.py",
+      "size": 4239,
+      "mtime_ns": 1795001216763869609,
+      "sha256": "d10f9ad2d2408d56c87bb5d69d24ba5ecae01f2ce7acf1ea8b2a9c2a8ed78448"
+    },
+    {
+      "path": "src/mjlab_playground/getup/mdp/terminations.py",
+      "size": 1030,
+      "mtime_ns": 1795001216763869609,
+      "sha256": "a949eaec425da9db3c396933544489c56e57a02dec1219ba0577d848e300b36b"
+    },
+    {
+      "path": "tests/test_getup.py",
+      "size": 4105,
+      "mtime_ns": 1795001216764869524,
+      "sha256": "cfb46c5f0b64eb2cee1c111c17f739c0335f1d9896527689e53161eb80049526"
+    },
+    {
+      "path": "tests/test_getup_k1.py",
+      "size": 13317,
+      "mtime_ns": 1795104300675123026,
+      "sha256": "96876573bc525bbbd48c4a8af3a035e7e0dec843c7e9399ccc3b2328c228403c"
+    },
+    {
+      "path": "typings/generate_mujoco_stubs.sh",
+      "size": 668,
+      "mtime_ns": 1795001216764869524,
+      "sha256": "221c0eb4be2d3406cbc2da9ab0ebd07f484ade50a1b23bf79677d959573dc451"
+    },
+    {
+      "path": "typings/mujoco/__init__.pyi",
+      "size": 35010,
+      "mtime_ns": 1795001216764869524,
+      "sha256": "973137e77aae83b38d15e40c81dc53bc449086a922feda5be12c066901c22258"
+    },
+    {
+      "path": "typings/mujoco/_callbacks.pyi",
+      "size": 1681,
+      "mtime_ns": 1795001216764869524,
+      "sha256": "3887d54b3e63ed814c15952704e11be7c85192e58a5a8ae66893ea0f735affb2"
+    },
+    {
+      "path": "typings/mujoco/_constants.pyi",
+      "size": 3049,
+      "mtime_ns": 1795001216764869524,
+      "sha256": "02925929911f7963f3e15b9ef16588b031b52a0d474ef0422a17c3d3261e9412"
+    },
+    {
+      "path": "typings/mujoco/_enums.pyi",
+      "size": 318465,
+      "mtime_ns": 1795001216765869438,
+      "sha256": "516d98f2ae3595ff7e3bd531305a15cbfa223bf4faf2b88721847386fd75b6f1"
+    },
+    {
+      "path": "typings/mujoco/_errors.pyi",
+      "size": 155,
+      "mtime_ns": 1795001216765869438,
+      "sha256": "acd752ddf14fbb01ab1c92381086e5c5ba0ce5a8fc89f02b55d9603cf1ee627b"
+    },
+    {
+      "path": "typings/mujoco/_functions.pyi",
+      "size": 77000,
+      "mtime_ns": 1795001216765869438,
+      "sha256": "30605c6f3a492e4d16fc590a7f6f027a5a5fe3835a36d6c62da89c0c22e1461c"
+    },
+    {
+      "path": "typings/mujoco/_render.pyi",
+      "size": 15834,
+      "mtime_ns": 1795001216766869353,
+      "sha256": "8e68dc87a85f8e16c5ba106728c070054dc612e391c36e127ae418eda7985105"
+    },
+    {
+      "path": "typings/mujoco/_specs.pyi",
+      "size": 138528,
+      "mtime_ns": 1795001216766869353,
+      "sha256": "58d0c2cec1b17ef970c57726ce740f0b348d20424ca4ad0ad00ff4313f72c15b"
+    },
+    {
+      "path": "typings/mujoco/_structs.pyi",
+      "size": 250514,
+      "mtime_ns": 1795001216766869353,
+      "sha256": "c0b033b9f9a51356b1c51eb729716dad021a5945afe3d8a3f4702c48affe659e"
+    },
+    {
+      "path": "typings/mujoco/gl_context.pyi",
+      "size": 431,
+      "mtime_ns": 1795001216766869353,
+      "sha256": "552113e658c7567d4080ce48dd49977ce564b65bfadbdab39d82fb618c4a332f"
+    },
+    {
+      "path": "typings/mujoco/renderer.pyi",
+      "size": 3896,
+      "mtime_ns": 1795001216767869267,
+      "sha256": "24bce61953b1785e9c3fba066505cee884a9aba6f29e19dfe197f98a7e290c45"
+    },
+    {
+      "path": "typings/mujoco/viewer.pyi",
+      "size": 7553,
+      "mtime_ns": 1795001216767869267,
+      "sha256": "15b1f2d3f46f918b89c8fe04f3763fc9ac3ecdf92b63714363d0810bee348004"
+    },
+    {
+      "path": "typings/mujoco/cgl/__init__.pyi",
+      "size": 708,
+      "mtime_ns": 1795001216766869353,
+      "sha256": "ebf0652e4858edf1843f69262d3466478008f020c82263462197d5a721527338"
+    },
+    {
+      "path": "typings/mujoco/cgl/cgl.pyi",
+      "size": 7475,
+      "mtime_ns": 1795001216766869353,
+      "sha256": "96fa9a7247310e8cd0065eee909d3ab0a2349acdcca180058652c1bc0573c8fe"
+    },
+    {
+      "path": "typings/mujoco/glfw/__init__.pyi",
+      "size": 338,
+      "mtime_ns": 1795001216767869267,
+      "sha256": "91633c5411b68394c51a0f6442429a10d4f4a5307cf48bf7abfaa36066d4238a"
+    },
+    {
+      "path": "videos/k1_recovery_model_4998_handover_contact_sheet.png",
+      "size": 538461,
+      "mtime_ns": 1795426778904087139,
+      "sha256": "619c79a722ce4603525d6f1a792108a9007838e149dc22fd37bb68126b63b673"
+    },
+    {
+      "path": "videos/k1_recovery_model_4998_handover_initial_states.png",
+      "size": 518556,
+      "mtime_ns": 1795426808192653877,
+      "sha256": "ad618f26330a4b74c1e7b127ec3ac08c04d70036d0ece1cda24a97f7b028e794"
+    },
+    {
+      "path": "videos/k1_recovery_model_4998_handover_labeled_initial_states.png",
+      "size": 567198,
+      "mtime_ns": 1795426906846563707,
+      "sha256": "7294fc21e78e9391d138dffd94672a0747c9387f7142a8a8eba88cb3f3a35616"
+    }
+  ]
+}
