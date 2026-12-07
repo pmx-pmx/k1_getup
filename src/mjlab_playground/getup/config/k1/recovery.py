@@ -40,9 +40,10 @@ if TYPE_CHECKING:
   from mjlab.managers.metrics_manager import MetricsTermCfg
   from mjlab.managers.reward_manager import RewardTermCfg
 
-START_TYPES = ("drop", "stand", "walk", "run", "kick", "fall", "bank")
-HANDOVER_TYPES = START_TYPES[2:]
+START_TYPES = ("drop", "stand", "walk", "run", "kick", "fall", "bank", "replay")
+HANDOVER_TYPES = START_TYPES[2:7]  # walk / run / kick / fall / bank (detector handover starts)
 FIRST_HANDOVER = 2  # start type id of "walk"; bank mode m -> start type FIRST_HANDOVER + m
+REPLAY = START_TYPES.index("replay")  # fall states harvested online (fall_replay.py); lying starts
 DEFAULT_START_WEIGHTS = {"drop": 0.25, "stand": 0.15, "walk": 0.12, "run": 0.08, "kick": 0.12,
                          "fall": 0.18, "bank": 0.10}  # bank weight is used only if bank files are given
 
@@ -108,7 +109,7 @@ class reset_recovery_start:
     for k in BANK_KEYS[1:]:
       self._bank[k] = self._bank[k].float()
     start_type = FIRST_HANDOVER + self._bank["mode"]
-    for t in range(FIRST_HANDOVER, len(START_TYPES)):
+    for t in range(FIRST_HANDOVER, REPLAY):
       idx = (start_type == t).nonzero().squeeze(-1)
       if len(idx):
         diff, order = torch.sort(self._bank["difficulty"][idx])
@@ -137,7 +138,7 @@ class reset_recovery_start:
       return
     weights = torch.tensor([float(start_weights.get(t, 0.0)) for t in START_TYPES], device=dev)
     for t in range(FIRST_HANDOVER, len(START_TYPES)):
-      if t not in self._pools:
+      if not self._available(t):
         weights[t] = 0.0
     if float(weights.sum()) <= 0.0:
       raise ValueError(f"no start type available for start_weights={start_weights} "
@@ -154,9 +155,17 @@ class reset_recovery_start:
       if len(sel):
         mdp.reset_fallen_or_standing(env, sel.int(), fall_probability=prob, fall_height=fall_height,
                                      velocity_range=velocity_range, asset_cfg=self._asset_cfg)
-    ho = types >= FIRST_HANDOVER
+    ho = (types >= FIRST_HANDOVER) & (types < REPLAY)
     if bool(ho.any()):
       self._write_handover(env, ids[ho], types[ho], float(difficulty))
+    self._write_extra(env, ids, types)
+
+  # Hooks for subclasses that add start types (fall_replay.reset_robust_start adds "replay").
+  def _available(self, t: int) -> bool:
+    return t in self._pools
+
+  def _write_extra(self, env, ids: torch.Tensor, types: torch.Tensor) -> None:
+    del env, ids, types
 
   def _write_handover(self, env, ids: torch.Tensor, types: torch.Tensor, difficulty: float) -> None:
     dev, k = env.device, len(ids)
@@ -201,7 +210,11 @@ class fall_event_penalty:
     self._stand_run[ids] = 0
 
   def __call__(self, env: ManagerBasedRlEnv, desired_height: float, rearm_s: float = 0.5,
+               exempt_start_types: tuple[str, ...] = (),
                asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")) -> torch.Tensor:
+    """exempt_start_types: start types armed only after standing (like drops), e.g. "fall",
+    whose episodes start already past the point of no return (the penalty would be unavoidable
+    noise there; the impact penalty still shapes how they land)."""
     robot = env.scene[asset_cfg.name]
     standing, fallen, _ = robot_state(robot, desired_height)
     if bool(self._fresh.any()):  # first step of an episode: state is the new start state
@@ -209,6 +222,8 @@ class fall_event_penalty:
       start = env.extras.get("start_type")
       if start is not None:
         arm = arm & (start != 0)
+        for name in exempt_start_types:
+          arm = arm & (start != START_TYPES.index(name))
       self._armed = torch.where(self._fresh, arm, self._armed)
       self._fresh[:] = False
     self._stand_run = torch.where(standing, self._stand_run + 1, torch.zeros_like(self._stand_run))
@@ -302,7 +317,7 @@ class recovery_stats:
   def _log(self, ids, log: dict) -> None:
     dt = self._env.step_dt
     ty = self._type[ids]
-    ho = ty >= FIRST_HANDOVER
+    ho = (ty >= FIRST_HANDOVER) & (ty < REPLAY)
     if bool(ho.any()):
       fs, gs, rs, ty = self._fall[ids][ho], self._getup[ids][ho], self._recover[ids][ho], ty[ho]
       fell = fs >= 0

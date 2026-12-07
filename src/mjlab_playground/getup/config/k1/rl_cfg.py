@@ -1,5 +1,7 @@
 """RL configuration for Booster K1 getup task."""
 
+from dataclasses import dataclass, fields
+
 from mjlab.rl import (
   RslRlModelCfg,
   RslRlOnPolicyRunnerCfg,
@@ -60,6 +62,38 @@ def booster_k1_getup_push_ppo_runner_cfg() -> RslRlOnPolicyRunnerCfg:
   cfg = booster_k1_getup_ppo_runner_cfg()
   cfg.run_name = "push"
   cfg.max_iterations = 5_000
+  return cfg
+
+
+@dataclass
+class K1SymmetryCfg:
+  """rsl_rl symmetry extension (left-right mirror, see symmetry.py)."""
+
+  use_data_augmentation: bool = True
+  use_mirror_loss: bool = False
+  mirror_loss_coeff: float = 0.0
+  data_augmentation_func: str = "mjlab_playground.getup.config.k1.symmetry:k1_mirror_augmentation"
+
+
+@dataclass
+class RslRlPpoSymmetryAlgorithmCfg(RslRlPpoAlgorithmCfg):
+  symmetry_cfg: K1SymmetryCfg | None = None
+
+
+def booster_k1_robust_ppo_runner_cfg(symmetry: bool = True) -> RslRlOnPolicyRunnerCfg:
+  """Robust recovery task: same network, PPO + mirror data augmentation (doubles each mini-batch).
+
+  Resume from the route B model_4998 after expanding it to the new inputs (expand_checkpoint.py);
+  `--agent.max-iterations 3000` additional iterations. Logged as "<date>_robust".
+  """
+  cfg = booster_k1_getup_ppo_runner_cfg()
+  alg = cfg.algorithm
+  cfg.algorithm = RslRlPpoSymmetryAlgorithmCfg(
+    **{f.name: getattr(alg, f.name) for f in fields(RslRlPpoAlgorithmCfg)},
+    symmetry_cfg=K1SymmetryCfg() if symmetry else None,
+  )
+  cfg.run_name = "robust" if symmetry else "robust_nosym"
+  cfg.max_iterations = 8_000
   return cfg
 
 

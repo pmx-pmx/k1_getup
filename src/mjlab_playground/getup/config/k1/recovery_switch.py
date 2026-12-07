@@ -52,6 +52,9 @@ class SwitchConfig:
   handback_height_m: float = 0.52  # used only if the trunk height is passed
   handback_speed: float = 0.3  # m/s, used only if the base speed is passed
   handback_hold_s: float = 0.2
+  # Handoff readiness (robust policy): leg joint RMS error to the standing pose, used only if
+  # `leg_rms` is passed to update(). Same tolerance as handoff.READY_LEG_RMS in training.
+  handback_leg_rms: float = 0.12
   blend_s: float = 0.15
   cooldown_s: float = 0.3
   max_recovery_s: float = 5.0
@@ -82,6 +85,29 @@ def tilt_and_rate(gravity_b, gyro_b) -> tuple[float, float]:
   return tilt, (w[0] * u[1] - w[1] * u[0]) / s
 
 
+def getup_heading(rot) -> float:
+  """Heading (rad) of a possibly lying trunk from its world rotation matrix (3x3); numpy twin of
+  handoff.getup_heading (the robust policy's heading command input uses it):
+  trunk x axis on the ground, blended to -/+ the z axis (feet / head direction) when lying on the
+  back / face."""
+  r = np.asarray(rot, dtype=float)
+  nx = math.hypot(r[0, 0], r[1, 0])
+  blend = min(max((nx - 0.2) / 0.3, 0.0), 1.0)
+  sign = -1.0 if r[2, 0] > 0 else 1.0
+  hx = blend * r[0, 0] + (1 - blend) * sign * r[0, 2]
+  hy = blend * r[1, 0] + (1 - blend) * sign * r[1, 2]
+  return math.atan2(hy, hx)
+
+
+def heading_command(target_heading: float | None, rot) -> np.ndarray:
+  """Robust-policy input (cos e, sin e, active); e = target - getup_heading(rot), world frame
+  (target from the world model: bearing of the ball / of the next walk target). None = inactive."""
+  if target_heading is None:
+    return np.zeros(3)
+  e = math.atan2(math.sin(target_heading - getup_heading(rot)), math.cos(target_heading - getup_heading(rot)))
+  return np.array([math.cos(e), math.sin(e), 1.0])
+
+
 class RecoverySwitch:
   """State machine NORMAL -> RECOVERY -> BLEND -> NORMAL (see module docstring)."""
 
@@ -110,7 +136,8 @@ class RecoverySwitch:
     return ""
 
   def update(self, gravity_b, gyro_b, mode: str = "walk", trunk_height: float | None = None,
-             base_speed: float | None = None, alarm: bool = False) -> SwitchOutput:
+             base_speed: float | None = None, alarm: bool = False,
+             leg_rms: float | None = None) -> SwitchOutput:
     c, dt = self.cfg, self.dt
     tilt, rate = tilt_and_rate(gravity_b, gyro_b)
     omega = float(np.linalg.norm(np.asarray(gyro_b, dtype=float)))
@@ -126,7 +153,8 @@ class RecoverySwitch:
     elif self.state == RECOVERY:
       standing = (tilt <= math.radians(c.handback_tilt_deg) and omega <= c.handback_omega
                   and (trunk_height is None or trunk_height >= c.handback_height_m)
-                  and (base_speed is None or base_speed <= c.handback_speed))
+                  and (base_speed is None or base_speed <= c.handback_speed)
+                  and (leg_rms is None or leg_rms <= c.handback_leg_rms))
       self.hold = self.hold + dt if standing else 0.0
       if self.hold >= c.handback_hold_s - 1e-9:
         self.state, self.t_state = BLEND, 0.0

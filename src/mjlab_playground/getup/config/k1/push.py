@@ -373,13 +373,16 @@ class push_robot:
         self._force[ids] = d["force"]
         self._remaining[ids] = d["steps"]
 
-    # Hold the forces.
+    # Hold the forces (plus any extra wrench of a subclass, see _extra_wrench).
     active = self._remaining > 0
-    if bool(active.any()) or self._wrench_on:
+    extra = self._extra_wrench(env, standing, fallen)
+    if bool(active.any()) or self._wrench_on or extra is not None:
       a = active.nonzero().squeeze(-1)
       forces, torques = self._sampler.wrench(a, self._body[a], self._local[a], self._force[a])
+      if extra is not None:
+        forces, torques = forces + extra[0], torques + extra[1]
       robot.write_external_wrench_to_sim(forces, torques)
-      self._wrench_on = bool(active.any())
+      self._wrench_on = bool(active.any()) or extra is not None
       self._remaining = (self._remaining - 1).clamp(min=0)
 
     # Outcome after the push.
@@ -394,6 +397,11 @@ class push_robot:
     hold = int(round(CALM_HOLD_S / dt))
     new_rec = (self._calm_run >= hold) & (self._recover_step < 0)
     self._recover_step[new_rec] = ep[new_rec] - hold + 1
+
+  def _extra_wrench(self, env, standing, fallen) -> tuple[torch.Tensor, torch.Tensor] | None:
+    """Hook: additional (forces, torques), each (num_envs, num_bodies, 3), or None."""
+    del env, standing, fallen
+    return None
 
   def debug_vis(self, visualizer) -> None:
     """Arrow at the contact point while a push force is held (play / viewer)."""
