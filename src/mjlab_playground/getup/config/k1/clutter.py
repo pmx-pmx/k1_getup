@@ -61,12 +61,12 @@ def _obstacle_spec(radius: float = OBSTACLE_RADIUS, half_len: float = OBSTACLE_H
 
 def ball_entity_cfg(radius: float = BALL_RADIUS, mass: float = BALL_MASS) -> EntityCfg:
   return EntityCfg(spec_fn=lambda: _ball_spec(radius, mass),
-                   init_state=EntityCfg.InitialStateCfg(pos=(_PARK, 0.0, radius), joint_pos=None))
+                   init_state=EntityCfg.InitialStateCfg(pos=(_PARK, 0.0, radius)))
 
 
 def obstacle_entity_cfg() -> EntityCfg:
   return EntityCfg(spec_fn=_obstacle_spec,
-                   init_state=EntityCfg.InitialStateCfg(pos=(0.0, 0.0, -_PARK), joint_pos=None))
+                   init_state=EntityCfg.InitialStateCfg(pos=(0.0, 0.0, -_PARK)))
 
 
 class place_props:

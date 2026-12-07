@@ -205,6 +205,40 @@ if out.timed_out: ...                                   # 5 秒还没站稳：�
 - 恢复策略结束时回到站姿（肩 roll ∓1.4 等）。如果走路控制器的准备姿态不同，可以改 `HOME_KEYFRAME` 后重新训练，
   或者靠 BLEND 过渡。
 
+## 路线 C：鲁棒、可交接的跌倒恢复（`Mjlab-Recovery-Robust-Flat-Booster-K1`）
+
+在路线 B 基础上加入（每项都可单独关闭做消融，详见 `docs/ROBUST_RECOVERY_zh.md`）：
+
+| 组件 | 文件 | 作用 |
+|---|---|---|
+| 摔倒状态回放（核心） | `fall_replay.py` | 训练中真实发生的摔倒（撞地瞬间 + 静止后）存入 GPU 缓冲，作为 "replay" 开局，失败优先采样 |
+| 交接就绪 | `handoff.py` | 标准站姿（脚宽/错位/朝向）、双脚放平、就绪奖励、起身时间奖励；新指标 TTR |
+| 面向球起身 | `handoff.py` | 输入加 (cos e, sin e, active)，动作网络 72 → 75 维；躺地连续朝向 `getup_heading` |
+| 足球场条件 | `clutter.py` | 球、障碍、起身中被撞、草皮软接触 |
+| 更宽随机化 / 特权评论家 / 镜像增强 | `robust_env_cfg.py`、`symmetry.py`、`rl_cfg.py` | |
+
+```bash
+uv run python -m mjlab_playground.getup.config.k1.expand_checkpoint \
+  --checkpoint logs/rsl_rl/k1_getup/2026-11-20_09-48-47_recovery/model_4998.pt \
+  --actor-dim 75 --critic-dim 84 \
+  --out logs/rsl_rl/k1_getup/2026-11-20_09-48-47_recovery/model_4998_robust.pt
+```
+
+```bash
+uv run train Mjlab-Recovery-Robust-Flat-Booster-K1 --env.scene.num-envs 4096 --agent.logger tensorboard \
+  --agent.resume True --agent.load-run 2026-11-20_09-48-47_recovery \
+  --agent.load-checkpoint model_4998_robust.pt --agent.max-iterations 3000
+```
+
+评测（分姿态 × 分条件；`--legacy` 用同一套场景测旧的 72 维模型作基线）：
+
+```bash
+uv run python -m mjlab_playground.getup.config.k1.robust_benchmark --checkpoint <run>_robust/model_7999.pt
+```
+
+消融任务：`Mjlab-Recovery-Robust-{NoReplay,NoHandoff,NoHeading,NoClutter,NoDRPlus,NoPrivileged,NoSym}-Flat-Booster-K1`。
+部署：动作网络多 3 维输入 `recovery_switch.heading_command(球方位, 躯干旋转矩阵)`；交回时传 `leg_rms` 使交接判据与训练一致。
+
 ## 评估与导出
 
 ```bash
