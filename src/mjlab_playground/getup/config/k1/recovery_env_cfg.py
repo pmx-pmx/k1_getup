@@ -85,17 +85,27 @@ def booster_k1_recovery_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
   cfg.scene.sensors = (cfg.scene.sensors or ()) + (impact,)
 
   cfg.rewards["fall_event"] = RewardTermCfg(
-    func=fall_event_penalty, weight=-100.0, params={"desired_height": _TORSO_HEIGHT})
+    func=fall_event_penalty, weight=-100.0, params={"desired_height": _TORSO_HEIGHT}
+  )
   cfg.rewards["head_trunk_impact"] = RewardTermCfg(
-    func=ground_impact_penalty, weight=-30.0,
-    params={"sensor_name": impact.name, "threshold_n": 300.0, "scale_n": 1000.0, "settle_steps": _SETTLE_STEPS})
+    func=ground_impact_penalty,
+    weight=-30.0,
+    params={
+      "sensor_name": impact.name,
+      "threshold_n": 300.0,
+      "scale_n": 1000.0,
+      "settle_steps": _SETTLE_STEPS,
+    },
+  )
   cfg.rewards["calm_standing"] = RewardTermCfg(
-    func=calm_standing_reward, weight=1.0, params={"desired_height": _TORSO_HEIGHT})
+    func=calm_standing_reward, weight=1.0, params={"desired_height": _TORSO_HEIGHT}
+  )
   cfg.rewards["posture"].func = calm_gated_posture_reward
   cfg.rewards["posture"].params.update(max_speed=0.3, max_omega=1.0)
 
   cfg.metrics["recovery_tracker"] = MetricsTermCfg(
-    func=recovery_stats, reduce="last", params={"desired_height": _TORSO_HEIGHT})
+    func=recovery_stats, reduce="last", params={"desired_height": _TORSO_HEIGHT}
+  )
 
   it, s0 = 24, _PUSH_START_ITER
   cfg.curriculum["handover_difficulty"] = CurriculumTermCfg(
@@ -115,7 +125,12 @@ def booster_k1_recovery_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
     # Every robot starts from a handover state (walk / run / kick / fall), no pushes.
     # (No curricula in play: the restored step counter would override these values.)
     cfg.observations["actor"].enable_corruption = False
-    cfg.events["reset_recovery_start"].params["start_weights"] = {"walk": 1.0, "run": 1.0, "kick": 1.0, "fall": 1.0}
+    cfg.events["reset_recovery_start"].params["start_weights"] = {
+      "walk": 1.0,
+      "run": 1.0,
+      "kick": 1.0,
+      "fall": 1.0,
+    }
     cfg.events["reset_recovery_start"].params["difficulty"] = 0.8
     cfg.events["reset_recovery_start"].params["procedural_per_mode"] = 2000
     cfg.events["push"].params["push_probability"] = 0.0

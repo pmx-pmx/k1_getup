@@ -57,7 +57,8 @@ ONNX 的输出需要由控制程序限幅至 `[-3, 3]`，关节目标为当前�
 未包含 `.venv`、缓存、服务器 `.git`、历史中间检查点、旧训练目录、视频和诊断轨迹 NPZ。
 
 [REMOTE_SNAPSHOT_MANIFEST.json](REMOTE_SNAPSHOT_MANIFEST.json) 记录下载时 202 个原始文件的大小和 SHA-256。
-发布准备仅新增说明与检查记录、替换本页并调整 `.gitignore`，训练和仿真源码保持下载时的内容。
+该清单保留首次同步的原始内容；后续 CI 修复包括导入排序、格式、类型标注及空值检查，具体差异以 Git 提交记录为准。
+训练参数、机器人控制参数、MJCF/网格及最终模型保持一致。
 原始上游 README 保存在 [README_UPSTREAM.md](README_UPSTREAM.md)。
 
 上游为 [mujocolab/mjlab_playground](https://github.com/mujocolab/mjlab_playground)，服务器基线提交为 `b036472`，K1 扩展还包含服务器未提交的文件。

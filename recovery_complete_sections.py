@@ -12,14 +12,12 @@ from mjlab.envs import mdp as envs_mdp
 from mjlab.managers.termination_manager import TerminationTermCfg
 from mjlab.rl import MjlabOnPolicyRunner, RslRlVecEnvWrapper
 from mjlab.utils.wrappers import VideoRecorder
-
 from mjlab_playground.getup.config.k1.env_cfgs import booster_k1_getup_env_cfg
 from mjlab_playground.getup.config.k1.recovery import START_TYPES
 from mjlab_playground.getup.config.k1.recovery_env_cfg import (
   booster_k1_recovery_env_cfg,
 )
 from mjlab_playground.getup.config.k1.rl_cfg import booster_k1_getup_ppo_runner_cfg
-
 
 HANDOVER_SEQUENCE = (
   "walk",
@@ -80,9 +78,7 @@ def main() -> None:
   }
 
   agent_cfg = booster_k1_getup_ppo_runner_cfg()
-  base_env = ManagerBasedRlEnv(
-    cfg=env_cfg, device=args.device, render_mode="rgb_array"
-  )
+  base_env = ManagerBasedRlEnv(cfg=env_cfg, device=args.device, render_mode="rgb_array")
   dt = base_env.step_dt
   segment_steps = int(round(args.segment_seconds / dt))
   total_steps = segment_steps * num_segments
@@ -138,10 +134,7 @@ def main() -> None:
   if not generated.exists():
     raise FileNotFoundError(f"Expected recorder output was not created: {generated}")
   generated.rename(output)
-  print(
-    f"[INFO] Saved {total_steps} frames "
-    f"({total_steps * dt:.2f} s) to {output}"
-  )
+  print(f"[INFO] Saved {total_steps} frames ({total_steps * dt:.2f} s) to {output}")
 
 
 if __name__ == "__main__":

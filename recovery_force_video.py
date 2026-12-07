@@ -17,7 +17,6 @@ from mjlab.envs import mdp as envs_mdp
 from mjlab.managers.termination_manager import TerminationTermCfg
 from mjlab.rl import MjlabOnPolicyRunner, RslRlVecEnvWrapper
 from mjlab.utils.wrappers import VideoRecorder
-
 from mjlab_playground.getup.config.k1.env_cfgs import booster_k1_getup_env_cfg
 from mjlab_playground.getup.config.k1.push import (
   DISTURBANCES,
@@ -25,7 +24,6 @@ from mjlab_playground.getup.config.k1.push import (
   DisturbanceSampler,
 )
 from mjlab_playground.getup.config.k1.rl_cfg import booster_k1_getup_ppo_runner_cfg
-
 
 # Two in-distribution tests per disturbance type.  Each segment is six seconds,
 # so the ten segments make an exact 60-second video at the environment step rate.
@@ -76,9 +74,7 @@ def main() -> None:
   }
 
   agent_cfg = booster_k1_getup_ppo_runner_cfg()
-  base_env = ManagerBasedRlEnv(
-    cfg=env_cfg, device=args.device, render_mode="rgb_array"
-  )
+  base_env = ManagerBasedRlEnv(cfg=env_cfg, device=args.device, render_mode="rgb_array")
   dt = base_env.step_dt
   segment_steps = int(round(args.segment_seconds / dt))
   push_step = int(round(args.push_time / dt))
@@ -126,9 +122,7 @@ def main() -> None:
               env_id,
               torch.tensor([size], device=raw.device),
               type_idx=torch.tensor([kind_index], dtype=torch.long, device=raw.device),
-              rel_az=torch.tensor(
-                [math.radians(direction_deg)], device=raw.device
-              ),
+              rel_az=torch.tensor([math.radians(direction_deg)], device=raw.device),
             )
             remaining = disturbance["steps"].clone()
             target = sampler.target_names[int(disturbance["target"][0])]
@@ -160,10 +154,7 @@ def main() -> None:
   if not generated.exists():
     raise FileNotFoundError(f"Expected recorder output was not created: {generated}")
   generated.rename(output)
-  print(
-    f"[INFO] Saved {total_steps} frames "
-    f"({total_steps * dt:.2f} s) to {output}"
-  )
+  print(f"[INFO] Saved {total_steps} frames ({total_steps * dt:.2f} s) to {output}")
 
 
 if __name__ == "__main__":

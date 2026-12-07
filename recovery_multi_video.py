@@ -14,7 +14,6 @@ from mjlab.envs import mdp as envs_mdp
 from mjlab.managers.termination_manager import TerminationTermCfg
 from mjlab.rl import MjlabOnPolicyRunner, RslRlVecEnvWrapper
 from mjlab.utils.wrappers import VideoRecorder
-
 from mjlab_playground.getup.config.k1.env_cfgs import booster_k1_getup_env_cfg
 from mjlab_playground.getup.config.k1.push import (
   DISTURBANCES,
@@ -26,7 +25,6 @@ from mjlab_playground.getup.config.k1.recovery_env_cfg import (
   booster_k1_recovery_env_cfg,
 )
 from mjlab_playground.getup.config.k1.rl_cfg import booster_k1_getup_ppo_runner_cfg
-
 
 HANDOVER_TYPES = ("walk", "run", "kick", "fall")
 
@@ -97,9 +95,7 @@ def main() -> None:
   configure_camera(env_cfg, args.num_envs, args.width, args.height)
 
   agent_cfg = booster_k1_getup_ppo_runner_cfg()
-  base_env = ManagerBasedRlEnv(
-    cfg=env_cfg, device=args.device, render_mode="rgb_array"
-  )
+  base_env = ManagerBasedRlEnv(cfg=env_cfg, device=args.device, render_mode="rgb_array")
   dt = base_env.step_dt
   segment_steps = int(round(args.segment_seconds / dt))
   push_step = int(round(args.push_time / dt))
@@ -142,7 +138,7 @@ def main() -> None:
         if reset_cfg is not None:
           # Exactly four robots per start type for a 16-environment recording.
           for mode_index, mode in enumerate(HANDOVER_TYPES):
-            ids = env_ids[mode_index::len(HANDOVER_TYPES)]
+            ids = env_ids[mode_index :: len(HANDOVER_TYPES)]
             reset_cfg.params["start_weights"] = {mode: 1.0}
             raw.event_manager.apply(
               "reset",
@@ -173,10 +169,7 @@ def main() -> None:
             # Balanced strengths in the final training range [0.5, 1.5] m/s.
             size = 0.5 + ((env_ids + 2 * segment) % 5).float() * 0.25
             # Eight evenly spaced horizontal directions, rotated each segment.
-            rel_az = (
-              ((env_ids + segment) % 8).float() * (2.0 * math.pi / 8.0)
-              - math.pi
-            )
+            rel_az = ((env_ids + segment) % 8).float() * (2.0 * math.pi / 8.0) - math.pi
             disturbance = sampler.sample(
               env_ids, size, type_idx=type_idx, rel_az=rel_az
             )
@@ -188,6 +181,7 @@ def main() -> None:
             )
 
           if disturbance is not None:
+            assert sampler is not None
             active = remaining > 0
             if bool(active.any()) or wrench_on:
               active_ids = active.nonzero().squeeze(-1)
@@ -208,10 +202,7 @@ def main() -> None:
   if not generated.exists():
     raise FileNotFoundError(f"Expected recorder output was not created: {generated}")
   generated.rename(output)
-  print(
-    f"[INFO] Saved {total_steps} frames "
-    f"({total_steps * dt:.2f} s) to {output}"
-  )
+  print(f"[INFO] Saved {total_steps} frames ({total_steps * dt:.2f} s) to {output}")
 
 
 if __name__ == "__main__":

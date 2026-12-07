@@ -14,13 +14,10 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from PIL import Image, ImageDraw, ImageFont
 from mjlab.envs import ManagerBasedRlEnv
 from mjlab.utils.lab_api.math import quat_apply, quat_inv, quat_mul
-
 from mjlab_playground.getup.config.k1.handover_kin import MODES
 from mjlab_playground.getup.config.k1.recovery import (
-  FIRST_HANDOVER,
   START_TYPES,
   tilt_and_rate_torch,
 )
@@ -28,6 +25,7 @@ from mjlab_playground.getup.config.k1.recovery_env_cfg import (
   booster_k1_recovery_env_cfg,
 )
 from mjlab_playground.getup.config.k1.recovery_switch import SwitchConfig
+from PIL import Image, ImageDraw, ImageFont
 
 
 def _frame_to_image(frame: np.ndarray) -> Image.Image:
@@ -73,7 +71,9 @@ def _annotate_pair(
     (left.width + 14, canvas.height - 52, left.width + 235, canvas.height - 12),
     fill=(0, 0, 0, 165),
   )
-  draw.text((27, canvas.height - 43), "VIEW A (yaw 0)", font=_font(18, bold=True), fill="white")
+  draw.text(
+    (27, canvas.height - 43), "VIEW A (yaw 0)", font=_font(18, bold=True), fill="white"
+  )
   draw.text(
     (left.width + 27, canvas.height - 43),
     "VIEW B (yaw +90)",
@@ -174,12 +174,17 @@ def main() -> None:
         env_ids=env_id,
       )
       env.scene.update(0.0)
-      return _frame_to_image(env.render())
+      frame = env.render()
+      if frame is None:
+        raise RuntimeError("The RGB renderer returned no frame")
+      return _frame_to_image(frame)
 
     for mode_id, mode in enumerate(MODES):
       indices = torch.nonzero(bank["mode"] == mode_id).squeeze(-1)
       if len(indices) != args.per_mode:
-        raise RuntimeError(f"{mode}: expected {args.per_mode} states, got {len(indices)}")
+        raise RuntimeError(
+          f"{mode}: expected {args.per_mode} states, got {len(indices)}"
+        )
       mode_score = predicted[indices]
       choices = {
         "MIN": int(indices[torch.argmin(mode_score)].item()),

@@ -52,11 +52,15 @@ from mjlab_playground.getup.mdp.rewards import _is_at_desired_height, _is_uprigh
 # Slightly below the computed standing heights so the targets are reachable.
 _TORSO_HEIGHT = round(STANDING_TRUNK_HEIGHT - 0.004, 3)  # 0.540
 _HEAD_HEIGHT = round(STANDING_HEAD_HEIGHT - 0.004, 3)  # 0.788
-_SETTLE_STEPS = 50  # 1 s at 50 Hz: robot lands and comes to rest before the policy acts.
+_DEFAULT_ASSET_CFG = SceneEntityCfg("robot")
+
+_SETTLE_STEPS = (
+  50  # 1 s at 50 Hz: robot lands and comes to rest before the policy acts.
+)
 
 
 def positive_mechanical_power(
-  env: ManagerBasedRlEnv, asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")
+  env: ManagerBasedRlEnv, asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG
 ) -> torch.Tensor:
   """Sum over joints of max(tau * qdot, 0) in W (only positive work; braking is free)."""
   asset = env.scene[asset_cfg.name]
@@ -68,7 +72,7 @@ def mechanical_power_termination(
   env: ManagerBasedRlEnv,
   threshold: float = float("inf"),
   settle_steps: int = 0,
-  asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+  asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
 ) -> torch.Tensor:
   """Safety guard: terminate when sum |tau * qdot| (joint space) exceeds `threshold` W."""
   asset = env.scene[asset_cfg.name]
@@ -90,7 +94,7 @@ class peak_positive_power:
     self,
     env: ManagerBasedRlEnv,
     settle_steps: int = _SETTLE_STEPS,
-    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
   ) -> torch.Tensor:
     power = positive_mechanical_power(env, asset_cfg)
     active = env.episode_length_buf >= settle_steps
@@ -115,7 +119,12 @@ class fallen_getup_stats:
   The term's own value (Episode_Metrics/fallen_tracker) is not meaningful; ignore it.
   """
 
-  _KEYS = ("fallen_success", "fallen_within_1s", "fallen_within_2_5s", "fallen_time_to_stand_s")
+  _KEYS = (
+    "fallen_success",
+    "fallen_within_1s",
+    "fallen_within_2_5s",
+    "fallen_time_to_stand_s",
+  )
 
   def __init__(self, cfg: MetricsTermCfg, env: ManagerBasedRlEnv):
     self._env = env
@@ -124,9 +133,13 @@ class fallen_getup_stats:
     # Copy of this episode's "started fallen" flag, refreshed every step. At reset time
     # extras["settle_mask"] already holds the NEW episode's flag (mjlab runs the reset events
     # before the metrics reset), so the ended episode's flag must come from this copy.
-    self._started_fallen = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
+    self._started_fallen = torch.zeros(
+      env.num_envs, dtype=torch.bool, device=env.device
+    )
     # Always log every key (with the latest value) so the logger never sees missing keys.
-    self._last = {f"Episode_Metrics/{k}": torch.tensor(0.0, device=env.device) for k in self._KEYS}
+    self._last = {
+      f"Episode_Metrics/{k}": torch.tensor(0.0, device=env.device) for k in self._KEYS
+    }
 
   def reset(self, env_ids: torch.Tensor | slice | None = None) -> None:
     ids = slice(None) if env_ids is None else env_ids
@@ -139,8 +152,12 @@ class fallen_getup_stats:
       if stood_at.numel() > 0:
         stood = stood_at >= 0
         self._last["Episode_Metrics/fallen_success"] = stood.float().mean()
-        self._last["Episode_Metrics/fallen_within_1s"] = (stood & (stood_at <= 1.0)).float().mean()
-        self._last["Episode_Metrics/fallen_within_2_5s"] = (stood & (stood_at <= 2.5)).float().mean()
+        self._last["Episode_Metrics/fallen_within_1s"] = (
+          (stood & (stood_at <= 1.0)).float().mean()
+        )
+        self._last["Episode_Metrics/fallen_within_2_5s"] = (
+          (stood & (stood_at <= 2.5)).float().mean()
+        )
         if stood.any():
           self._last["Episode_Metrics/fallen_time_to_stand_s"] = stood_at[stood].mean()
       log.update(self._last)
@@ -153,7 +170,7 @@ class fallen_getup_stats:
     height_tolerance: float = 0.02,
     orientation_threshold: float = 0.05,
     settle_steps: int = _SETTLE_STEPS,
-    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
   ) -> torch.Tensor:
     asset = env.scene[asset_cfg.name]
     mask = env.extras.get("settle_mask")
@@ -242,7 +259,9 @@ def booster_k1_getup_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
   )
 
   # Soft power penalty (weight ramped by the curriculum below; 0 while learning to get up).
-  cfg.rewards["positive_power"] = RewardTermCfg(func=positive_mechanical_power, weight=0.0)
+  cfg.rewards["positive_power"] = RewardTermCfg(
+    func=positive_mechanical_power, weight=0.0
+  )
 
   cfg.viewer.body_name = "Trunk"
 
@@ -275,7 +294,10 @@ def booster_k1_getup_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
   # Power is no longer a hard limit: only a 10 kW guard against simulation blow-ups remains
   # (a normal getup stays far below it). No curriculum touches this threshold.
   cfg.terminations["energy"].func = mechanical_power_termination
-  cfg.terminations["energy"].params = {"threshold": 10_000.0, "settle_steps": _SETTLE_STEPS}
+  cfg.terminations["energy"].params = {
+    "threshold": 10_000.0,
+    "settle_steps": _SETTLE_STEPS,
+  }
 
   # Smoothness schedule as in the T1. Power: soft penalty ramped from iteration 900 instead of
   # the T1's termination thresholds. At -1e-3, 1000 W of positive power costs 1 reward/s
@@ -366,7 +388,10 @@ def booster_k1_getup_push_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
       "event_name": "push",
       "stages": [
         {"step": 0, "params": {"push_probability": 0.0, "size_range": (0.2, 0.6)}},
-        {"step": s0 * it, "params": {"push_probability": 0.6, "size_range": (0.2, 0.6)}},
+        {
+          "step": s0 * it,
+          "params": {"push_probability": 0.6, "size_range": (0.2, 0.6)},
+        },
         {"step": (s0 + 300) * it, "params": {"size_range": (0.2, 0.9)}},
         {"step": (s0 + 700) * it, "params": {"size_range": (0.2, 1.2)}},
         {"step": (s0 + 1100) * it, "params": {"size_range": (0.2, 1.5)}},
@@ -379,7 +404,9 @@ def booster_k1_getup_push_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
     # (No push curriculum in play: the restored step counter would override these values.)
     cfg.observations["actor"].enable_corruption = False
     cfg.events["reset_fallen_or_standing"].params["fall_probability"] = 0.0
-    cfg.events["push"].params.update(push_probability=1.0, size_range=(1.0, 1.0), earliest_s=(1.5, 2.0))
+    cfg.events["push"].params.update(
+      push_probability=1.0, size_range=(1.0, 1.0), earliest_s=(1.5, 2.0)
+    )
     cfg.curriculum.pop("push_strength")
 
   return cfg

@@ -267,14 +267,33 @@
     "source_manifest": "REMOTE_SNAPSHOT_MANIFEST.json",
     "modified_source_files": [
       ".gitignore",
-      "README.md"
+      "README.md",
+      "evaluation/20261123/handover_extremes/capture_handover_extremes.py",
+      "recovery_complete_sections.py",
+      "recovery_force_video.py",
+      "recovery_multi_video.py",
+      "sim2sim/isaaclab/diagnose_arm_motion.py",
+      "sim2sim/isaaclab/sim2sim_isaaclab.py",
+      "sim2sim/isaaclab/summarize_arm_diagnostic.py",
+      "src/mjlab_playground/__init__.py",
+      "src/mjlab_playground/asset_zoo/robots/booster_k1/k1_constants.py",
+      "src/mjlab_playground/getup/config/k1/env_cfgs.py",
+      "src/mjlab_playground/getup/config/k1/export_onnx.py",
+      "src/mjlab_playground/getup/config/k1/handover_kin.py",
+      "src/mjlab_playground/getup/config/k1/handover_test.py",
+      "src/mjlab_playground/getup/config/k1/push.py",
+      "src/mjlab_playground/getup/config/k1/push_test.py",
+      "src/mjlab_playground/getup/config/k1/recovery.py",
+      "src/mjlab_playground/getup/config/k1/recovery_env_cfg.py",
+      "src/mjlab_playground/getup/config/k1/recovery_switch.py",
+      "tests/test_getup_k1.py"
     ],
     "added_publication_files": [
       ".gitattributes",
       "README_UPSTREAM.md",
       "TRAINING_STATUS.json"
     ],
-    "source_python_files_changed": false,
+    "source_python_files_changed": true,
     "omitted": [
       "virtual environment",
       "caches",
@@ -314,5 +333,62 @@
       "All 15 existing K1 tests passed."
     ],
     "intermediate_checkpoint_quality_comparison_performed": false
+  },
+  "post_sync_ci_repair": {
+    "base_commit": "5c8408ef861c7ad088f2b9e83f46cf7f910ad8e2",
+    "reason": "Fix the lint-format and Pyright checks reported by GitHub Actions.",
+    "changed_python_files": [
+      "evaluation/20261123/handover_extremes/capture_handover_extremes.py",
+      "recovery_complete_sections.py",
+      "recovery_force_video.py",
+      "recovery_multi_video.py",
+      "sim2sim/isaaclab/diagnose_arm_motion.py",
+      "sim2sim/isaaclab/sim2sim_isaaclab.py",
+      "sim2sim/isaaclab/summarize_arm_diagnostic.py",
+      "src/mjlab_playground/__init__.py",
+      "src/mjlab_playground/asset_zoo/robots/booster_k1/k1_constants.py",
+      "src/mjlab_playground/getup/config/k1/env_cfgs.py",
+      "src/mjlab_playground/getup/config/k1/export_onnx.py",
+      "src/mjlab_playground/getup/config/k1/handover_kin.py",
+      "src/mjlab_playground/getup/config/k1/handover_test.py",
+      "src/mjlab_playground/getup/config/k1/push.py",
+      "src/mjlab_playground/getup/config/k1/push_test.py",
+      "src/mjlab_playground/getup/config/k1/recovery.py",
+      "src/mjlab_playground/getup/config/k1/recovery_env_cfg.py",
+      "src/mjlab_playground/getup/config/k1/recovery_switch.py",
+      "tests/test_getup_k1.py"
+    ],
+    "changes": [
+      "Apply Ruff import sorting and formatting.",
+      "Use a TypedDict for actuator delay settings and the established singleton pattern for default robot selectors.",
+      "Narrow optional values before rendering, kinematics, disturbance and metrics access.",
+      "Preserve the base reward call signature and the Isaac Sim startup/import sequence.",
+      "Mark only standalone deployment and Isaac runtime imports unavailable in the standard CI environment."
+    ],
+    "verification": {
+      "ruff_version": "0.14.14",
+      "ruff_check": "passed",
+      "ruff_format": "passed",
+      "pyright_version": "1.1.408",
+      "pyright_summary": {
+        "filesAnalyzed": 56,
+        "errorCount": 0,
+        "warningCount": 0,
+        "informationCount": 0,
+        "timeInSec": 8.081
+      },
+      "unchanged_training_configuration_and_models": {
+        "src/mjlab_playground/getup/config/k1/push.py": true,
+        "src/mjlab_playground/getup/config/k1/recovery_env_cfg.py": true,
+        "src/mjlab_playground/getup/config/k1/recovery_switch.py": true,
+        "robot_control_parameters": true,
+        "getup_environment_configuration": true,
+        "model_weights": true,
+        "ppo_configuration": true,
+        "robot_assets_and_saved_training_configs": true
+      }
+    },
+    "trained_models_changed": false,
+    "training_parameters_changed": false
   }
 }

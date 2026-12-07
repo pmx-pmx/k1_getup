@@ -7,9 +7,9 @@ import pytest
 import torch
 from mjlab.envs import ManagerBasedRlEnv
 from mjlab.scene import Scene
+from mjlab.tasks.registry import list_tasks
 from mjlab_playground.asset_zoo.robots.booster_k1.k1_constants import K1_JOINT_ORDER
 from mjlab_playground.getup.config.k1.env_cfgs import booster_k1_getup_env_cfg
-from mjlab.tasks.registry import list_tasks
 
 _NUM_ENVS = 4
 
@@ -38,7 +38,10 @@ def test_task_registered():
 
 def test_model_has_22_actuated_joints_in_order(k1_model):
   assert k1_model.nu == 22
-  names = [k1_model.joint(k1_model.actuator(i).trnid[0]).name.split("/")[-1] for i in range(k1_model.nu)]
+  names = [
+    k1_model.joint(k1_model.actuator(i).trnid[0]).name.split("/")[-1]
+    for i in range(k1_model.nu)
+  ]
   assert sorted(names) == sorted(K1_JOINT_ORDER)
 
 
@@ -70,14 +73,18 @@ def test_steps_are_finite(k1_env):
       assert torch.isfinite(value).all()
 
 
-
 def test_fallen_stats_logged_on_reset(k1_env):
   """After stepping past the settle window, a reset logs the fallen-only getup stats."""
   for _ in range(5):  # make sure every env is past the 50-step settle window
     k1_env.step(torch.zeros(_NUM_ENVS, k1_env.action_manager.total_action_dim))
   k1_env.reset()
   log = k1_env.extras["log"]
-  for key in ("fallen_success", "fallen_within_1s", "fallen_within_2_5s", "fallen_time_to_stand_s"):
+  for key in (
+    "fallen_success",
+    "fallen_within_1s",
+    "fallen_within_2_5s",
+    "fallen_time_to_stand_s",
+  ):
     assert f"Episode_Metrics/{key}" in log
     assert torch.isfinite(torch.as_tensor(log[f"Episode_Metrics/{key}"])).all()
 
@@ -107,10 +114,14 @@ def test_positive_power_is_finite_and_nonnegative(k1_env):
   assert power.shape == (_NUM_ENVS,)
   assert torch.isfinite(power).all() and (power >= 0).all()
 
+
 def test_action_scale_and_clip():
   from mjlab_playground.getup.config.k1.rl_cfg import booster_k1_getup_ppo_runner_cfg
 
   cfg = booster_k1_getup_env_cfg()
+  from mjlab_playground.getup.mdp.actions import SettleRelativeJointPositionActionCfg
+
+  assert isinstance(cfg.actions["joint_pos"], SettleRelativeJointPositionActionCfg)
   assert cfg.actions["joint_pos"].scale == 1.0
   assert booster_k1_getup_ppo_runner_cfg().clip_actions == 3.0
 
@@ -123,12 +134,16 @@ def test_disturbance_targets_exist_and_wrench_writes(k1_env):
     for target in spec.targets:
       ids, _ = robot.find_bodies([target.body], preserve_order=True)
       assert len(ids) == 1, target.body
-      assert all(a <= b for a, b in zip(target.box_min, target.box_max, strict=True)), target.body
+      assert all(a <= b for a, b in zip(target.box_min, target.box_max, strict=True)), (
+        target.body
+      )
   # The sampler draws every type, respects the force cap and gives unit directions.
   sampler = DisturbanceSampler(k1_env, robot, list(DISTURBANCES))
   ids = torch.arange(_NUM_ENVS)
   for t in range(len(DISTURBANCES)):
-    d = sampler.sample(ids, torch.full((_NUM_ENVS,), 2.0), type_idx=torch.full((_NUM_ENVS,), t))
+    d = sampler.sample(
+      ids, torch.full((_NUM_ENVS,), 2.0), type_idx=torch.full((_NUM_ENVS,), t)
+    )
     assert torch.allclose(d["direction"].norm(dim=-1), torch.ones(_NUM_ENVS), atol=1e-5)
     assert float(d["force"].norm(dim=-1).max()) <= sampler.max_force_n + 1e-3
     forces, torques = sampler.wrench(ids, d["body"], d["local"], d["force"])
@@ -137,7 +152,9 @@ def test_disturbance_targets_exist_and_wrench_writes(k1_env):
   forces = torch.zeros(_NUM_ENVS, robot.num_bodies, 3)
   forces[:, head, 0] = 50.0
   robot.write_external_wrench_to_sim(forces, torch.zeros_like(forces))
-  assert torch.allclose(robot.data.body_external_wrench[:, head, 0], torch.full((_NUM_ENVS,), 50.0))
+  assert torch.allclose(
+    robot.data.body_external_wrench[:, head, 0], torch.full((_NUM_ENVS,), 50.0)
+  )
   zeros = torch.zeros_like(forces)
   robot.write_external_wrench_to_sim(zeros, zeros)
   assert float(robot.data.body_external_wrench.abs().sum()) == 0.0
@@ -153,8 +170,11 @@ def test_push_env_pushes_and_logs():
   cfg.curriculum.pop("push_strength")
   cfg.events["reset_fallen_or_standing"].params["fall_probability"] = 0.0
   cfg.events["push"].params.update(
-    push_probability=1.0, size_range=(0.5, 0.5), type_weights={"foot": 0.0, "leg": 0.0, "body": 1.0, "arm": 0.0, "head": 0.0},
-    earliest_s=(0.0, 0.0), stable_s=0.02,
+    push_probability=1.0,
+    size_range=(0.5, 0.5),
+    type_weights={"foot": 0.0, "leg": 0.0, "body": 1.0, "arm": 0.0, "head": 0.0},
+    earliest_s=(0.0, 0.0),
+    stable_s=0.02,
   )
   env = ManagerBasedRlEnv(cfg, device="cpu")
   try:
@@ -185,7 +205,6 @@ def test_push_env_pushes_and_logs():
 def test_numpy_kinematics_matches_mujoco(k1_model):
   """handover_kin's numpy forward kinematics must agree with MuJoCo on body poses."""
   import numpy as np
-
   from mjlab_playground.asset_zoo.robots.booster_k1.k1_constants import K1_XML
   from mjlab_playground.getup.config.k1.handover_kin import K1Kinematics, quat_to_mat
 
@@ -202,27 +221,39 @@ def test_numpy_kinematics_matches_mujoco(k1_model):
     quat = rng.normal(size=4)
     quat /= np.linalg.norm(quat)
     a = m.jnt_qposadr[free]
-    d.qpos[a:a + 7] = np.concatenate([pos, quat])
+    d.qpos[a : a + 7] = np.concatenate([pos, quat])
     for name, val in q.items():
       d.qpos[m.jnt_qposadr[joint_id[name]]] = val
     mujoco.mj_kinematics(m, d)
-    f = kin.fk(pos[None], quat_to_mat(quat)[None], {k: np.array([v]) for k, v in q.items()})
+    f = kin.fk(
+      pos[None], quat_to_mat(quat)[None], {k: np.array([v]) for k, v in q.items()}
+    )
     for i, b in enumerate(kin.bodies):
-      np.testing.assert_allclose(f["pos"][i, 0], d.xpos[body_id[b.name]], atol=1e-6, err_msg=b.name)
-      np.testing.assert_allclose(f["rot"][i, 0], d.xmat[body_id[b.name]].reshape(3, 3), atol=1e-6, err_msg=b.name)
+      np.testing.assert_allclose(
+        f["pos"][i, 0], d.xpos[body_id[b.name]], atol=1e-6, err_msg=b.name
+      )
+      np.testing.assert_allclose(
+        f["rot"][i, 0], d.xmat[body_id[b.name]].reshape(3, 3), atol=1e-6, err_msg=b.name
+      )
 
 
 def test_procedural_handover_states_are_physical():
   import numpy as np
-
   from mjlab_playground.asset_zoo.robots.booster_k1.k1_constants import K1_XML
   from mjlab_playground.getup.config.k1 import handover_kin as hk
 
   kin = hk.K1Kinematics(K1_XML)
   names = list(K1_JOINT_ORDER)
-  home = {"Left_Shoulder_Roll": -1.4, "Left_Elbow_Yaw": -0.4, "Right_Shoulder_Roll": 1.4, "Right_Elbow_Yaw": 0.4}
+  home = {
+    "Left_Shoulder_Roll": -1.4,
+    "Left_Elbow_Yaw": -0.4,
+    "Right_Shoulder_Roll": 1.4,
+    "Right_Elbow_Yaw": 0.4,
+  }
   for s in ("Left", "Right"):
-    home.update({f"{s}_Hip_Pitch": -0.2, f"{s}_Knee_Pitch": 0.4, f"{s}_Ankle_Pitch": -0.2})
+    home.update(
+      {f"{s}_Hip_Pitch": -0.2, f"{s}_Knee_Pitch": 0.4, f"{s}_Ankle_Pitch": -0.2}
+    )
   q_home = np.array([home.get(n, 0.0) for n in names])
   lo = np.array([kin.joint_range[n][0] for n in names])
   hi = np.array([kin.joint_range[n][1] for n in names])
@@ -231,7 +262,9 @@ def test_procedural_handover_states_are_physical():
   bank = hk.generate_procedural_bank(kin, names, q_home, limits, n_per_mode=300, seed=1)
   assert set(np.unique(bank["mode"])) == {0, 1, 2, 3}
   assert np.allclose(np.linalg.norm(bank["root_quat"], axis=1), 1.0, atol=1e-5)
-  assert (bank["joint_pos"] >= limits[:, 0] - 1e-5).all() and (bank["joint_pos"] <= limits[:, 1] + 1e-5).all()
+  assert (bank["joint_pos"] >= limits[:, 0] - 1e-5).all() and (
+    bank["joint_pos"] <= limits[:, 1] + 1e-5
+  ).all()
   assert np.abs(bank["joint_vel"]).max() <= hk.MAX_JOINT_VEL + 1e-4
   R = hk.quat_to_mat(bank["root_quat"])
   P = np.zeros((len(R), 3))
@@ -242,8 +275,11 @@ def test_procedural_handover_states_are_physical():
   assert pts[..., 2].min(1).min() > hk.CLEARANCE - 1e-4  # nothing in the ground
   # planted feet do not move (finite difference over 1e-5 s)
   eps = 1e-5
-  f1 = kin.fk(P + bank["root_lin_vel"] * eps, hk.rotvec_to_mat(bank["root_ang_vel"] * eps) @ R,
-              {nm: qmap[nm] + bank["joint_vel"][:, i] * eps for i, nm in enumerate(names)})
+  f1 = kin.fk(
+    P + bank["root_lin_vel"] * eps,
+    hk.rotvec_to_mat(bank["root_ang_vel"] * eps) @ R,
+    {nm: qmap[nm] + bank["joint_vel"][:, i] * eps for i, nm in enumerate(names)},
+  )
   for k, side in enumerate(hk.SIDES):
     foot = kin.index[hk.FOOT_BODY[side]]
     speed = np.linalg.norm(f1["pos"][foot] - f0["pos"][foot], axis=1) / eps
@@ -254,52 +290,75 @@ def test_recovery_switch_transitions():
   import math
 
   import numpy as np
-
   from mjlab_playground.getup.config.k1 import recovery_switch as rs
 
   def gravity(pitch):
-    return np.array([math.sin(pitch), 0.0, -math.cos(pitch)])  # trunk pitched forward by `pitch`
+    return np.array(
+      [math.sin(pitch), 0.0, -math.cos(pitch)]
+    )  # trunk pitched forward by `pitch`
 
   tilt, rate = rs.tilt_and_rate(gravity(0.3), [0.0, 1.5, 0.0])
   assert abs(tilt - 0.3) < 1e-6 and abs(rate - 1.5) < 1e-6
   sw = rs.RecoverySwitch()
-  assert sw.update(gravity(math.radians(10)), [0, 0.5, 0], mode="walk").state == rs.NORMAL
-  out = sw.update(gravity(math.radians(12)), [0, 2.0, 0], mode="walk")  # 12 + 0.15 * 115 > 25 deg
-  assert out.triggered and out.reset_policy and out.reason == "pred_tilt" and out.state == rs.RECOVERY
+  assert (
+    sw.update(gravity(math.radians(10)), [0, 0.5, 0], mode="walk").state == rs.NORMAL
+  )
+  out = sw.update(
+    gravity(math.radians(12)), [0, 2.0, 0], mode="walk"
+  )  # 12 + 0.15 * 115 > 25 deg
+  assert (
+    out.triggered
+    and out.reset_policy
+    and out.reason == "pred_tilt"
+    and out.state == rs.RECOVERY
+  )
   for _ in range(10):  # standing + calm for 0.2 s
     out = sw.update(gravity(0.0), [0, 0, 0])
   assert out.state == rs.BLEND
   for _ in range(8):
     out = sw.update(gravity(0.0), [0, 0, 0])
   assert out.state == rs.NORMAL and out.alpha == 1.0
-  assert sw.update(gravity(math.radians(20)), [0, 3.0, 0]).state == rs.NORMAL  # cooldown
+  assert (
+    sw.update(gravity(math.radians(20)), [0, 3.0, 0]).state == rs.NORMAL
+  )  # cooldown
   assert sw.update(gravity(math.radians(45)), [0, 0, 0]).reason == "hard_tilt"
 
 
 def test_recovery_env_runs_and_logs():
   import mjlab_playground  # noqa: F401  (registers the tasks)
   from mjlab_playground.getup.config.k1.recovery import FIRST_HANDOVER
-  from mjlab_playground.getup.config.k1.recovery_env_cfg import booster_k1_recovery_env_cfg
+  from mjlab_playground.getup.config.k1.recovery_env_cfg import (
+    booster_k1_recovery_env_cfg,
+  )
 
   assert "Mjlab-Recovery-Flat-Booster-K1" in list_tasks()
   cfg = booster_k1_recovery_env_cfg()
   cfg.scene.num_envs = 8
   cfg.events["reset_recovery_start"].params.update(
-    procedural_per_mode=200, start_weights={"walk": 1.0, "run": 1.0, "kick": 1.0, "fall": 1.0})
+    procedural_per_mode=200,
+    start_weights={"walk": 1.0, "run": 1.0, "kick": 1.0, "fall": 1.0},
+  )
   env = ManagerBasedRlEnv(cfg, device="cpu")
   try:
     env.reset()
     assert bool((env.extras["start_type"] >= FIRST_HANDOVER).all())
     assert not bool(env.extras["settle_mask"].any())
     robot = env.scene["robot"]
-    assert float(robot.data.root_link_lin_vel_w.abs().sum()) > 0.0  # moving handover states
+    assert (
+      float(robot.data.root_link_lin_vel_w.abs().sum()) > 0.0
+    )  # moving handover states
     zero = torch.zeros(8, env.action_manager.total_action_dim)
     for _ in range(20):
       _, reward, _, _, _ = env.step(zero)
       assert torch.isfinite(reward).all()
     env.reset()
-    for key in ("Episode_Metrics/rec_fell", "Episode_Metrics/rec_recover_within_1s",
-                "Episode_Reward/fall_event", "Episode_Reward/head_trunk_impact", "Episode_Reward/calm_standing"):
+    for key in (
+      "Episode_Metrics/rec_fell",
+      "Episode_Metrics/rec_recover_within_1s",
+      "Episode_Reward/fall_event",
+      "Episode_Reward/head_trunk_impact",
+      "Episode_Reward/calm_standing",
+    ):
       assert key in env.extras["log"], key
   finally:
     env.close()

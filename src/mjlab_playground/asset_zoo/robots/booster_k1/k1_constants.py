@@ -19,6 +19,7 @@ not transfer. Change them here (and only here) if your deployment controller dif
 """
 
 from pathlib import Path
+from typing import TypedDict
 
 import mujoco
 from mjlab.actuator import BuiltinPositionActuatorCfg
@@ -41,10 +42,21 @@ def get_spec() -> mujoco.MjSpec:
 # Actuator config.
 ##
 
+
 # Optional command latency in physics steps (sim timestep 5 ms). 0 disables it.
 # booster_mjlab uses 2..8 for its deployed K1 policies; start lower for getup and
 # raise it once the policy works, or set it from a measurement of the real robot.
-DELAY = dict(delay_min_lag=0, delay_max_lag=4, delay_hold_prob=0.3)
+class _DelaySettings(TypedDict):
+  delay_min_lag: int
+  delay_max_lag: int
+  delay_hold_prob: float
+
+
+DELAY: _DelaySettings = {
+  "delay_min_lag": 0,
+  "delay_max_lag": 4,
+  "delay_hold_prob": 0.3,
+}
 
 K1_ACTUATOR_HEAD = BuiltinPositionActuatorCfg(
   target_names_expr=("Head_Yaw", "Head_Pitch"),
@@ -56,7 +68,12 @@ K1_ACTUATOR_HEAD = BuiltinPositionActuatorCfg(
 )
 
 K1_ACTUATOR_ARM = BuiltinPositionActuatorCfg(
-  target_names_expr=(".*_Shoulder_Pitch", ".*_Shoulder_Roll", ".*_Elbow_Pitch", ".*_Elbow_Yaw"),
+  target_names_expr=(
+    ".*_Shoulder_Pitch",
+    ".*_Shoulder_Roll",
+    ".*_Elbow_Pitch",
+    ".*_Elbow_Yaw",
+  ),
   stiffness=10.0,
   damping=1.0,
   effort_limit=14.0,  # motor 14, B-Human 14
@@ -192,9 +209,26 @@ def get_k1_robot_cfg() -> EntityCfg:
 # Joint order of the MJCF, i.e. the order of joint observations and actions of the policy.
 # The deployment code must feed/read joints in exactly this order.
 K1_JOINT_ORDER: tuple[str, ...] = (
-  "Head_Yaw", "Head_Pitch",
-  "Left_Shoulder_Pitch", "Left_Shoulder_Roll", "Left_Elbow_Pitch", "Left_Elbow_Yaw",
-  "Right_Shoulder_Pitch", "Right_Shoulder_Roll", "Right_Elbow_Pitch", "Right_Elbow_Yaw",
-  "Left_Hip_Pitch", "Left_Hip_Roll", "Left_Hip_Yaw", "Left_Knee_Pitch", "Left_Ankle_Pitch", "Left_Ankle_Roll",
-  "Right_Hip_Pitch", "Right_Hip_Roll", "Right_Hip_Yaw", "Right_Knee_Pitch", "Right_Ankle_Pitch", "Right_Ankle_Roll",
+  "Head_Yaw",
+  "Head_Pitch",
+  "Left_Shoulder_Pitch",
+  "Left_Shoulder_Roll",
+  "Left_Elbow_Pitch",
+  "Left_Elbow_Yaw",
+  "Right_Shoulder_Pitch",
+  "Right_Shoulder_Roll",
+  "Right_Elbow_Pitch",
+  "Right_Elbow_Yaw",
+  "Left_Hip_Pitch",
+  "Left_Hip_Roll",
+  "Left_Hip_Yaw",
+  "Left_Knee_Pitch",
+  "Left_Ankle_Pitch",
+  "Left_Ankle_Roll",
+  "Right_Hip_Pitch",
+  "Right_Hip_Roll",
+  "Right_Hip_Yaw",
+  "Right_Knee_Pitch",
+  "Right_Ankle_Pitch",
+  "Right_Ankle_Roll",
 )

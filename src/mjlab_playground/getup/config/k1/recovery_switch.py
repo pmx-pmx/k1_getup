@@ -41,7 +41,8 @@ NORMAL, RECOVERY, BLEND = "normal", "recovery", "blend"
 class SwitchConfig:
   lookahead_s: float = 0.15
   trigger_deg: dict[str, float] = field(
-    default_factory=lambda: {"stand": 20.0, "walk": 25.0, "run": 32.0, "kick": 32.0})
+    default_factory=lambda: {"stand": 20.0, "walk": 25.0, "run": 32.0, "kick": 32.0}
+  )
   default_trigger_deg: float = 25.0  # modes not listed above
   hard_deg: float = 40.0
   fallen_deg: float = 60.0
@@ -76,7 +77,9 @@ def tilt_and_rate(gravity_b, gyro_b) -> tuple[float, float]:
   u = -g / max(np.linalg.norm(g), 1e-9)  # world "up" seen from the trunk
   tilt = math.acos(min(max(u[2], -1.0), 1.0))
   s = math.hypot(u[0], u[1])  # = sin(tilt)
-  if s < math.sin(math.radians(3.0)):  # near upright the direction is undefined: worst case
+  if s < math.sin(
+    math.radians(3.0)
+  ):  # near upright the direction is undefined: worst case
     return tilt, math.hypot(w[0], w[1])
   # d(tilt)/dt = (w x u)_z / sin(tilt)   (u is fixed in the world: du/dt = -w x u in the body)
   return tilt, (w[0] * u[1] - w[1] * u[0]) / s
@@ -98,7 +101,9 @@ class RecoverySwitch:
 
   def _trigger(self, tilt, rate, mode, trunk_height, alarm, allow_pred) -> str:
     c = self.cfg
-    if tilt >= math.radians(c.fallen_deg) or (trunk_height is not None and trunk_height < c.fallen_height_m):
+    if tilt >= math.radians(c.fallen_deg) or (
+      trunk_height is not None and trunk_height < c.fallen_height_m
+    ):
       return "fallen"
     if tilt >= math.radians(c.hard_deg):
       return "hard_tilt"
@@ -109,8 +114,15 @@ class RecoverySwitch:
       return "pred_tilt"
     return ""
 
-  def update(self, gravity_b, gyro_b, mode: str = "walk", trunk_height: float | None = None,
-             base_speed: float | None = None, alarm: bool = False) -> SwitchOutput:
+  def update(
+    self,
+    gravity_b,
+    gyro_b,
+    mode: str = "walk",
+    trunk_height: float | None = None,
+    base_speed: float | None = None,
+    alarm: bool = False,
+  ) -> SwitchOutput:
     c, dt = self.cfg, self.dt
     tilt, rate = tilt_and_rate(gravity_b, gyro_b)
     omega = float(np.linalg.norm(np.asarray(gyro_b, dtype=float)))
@@ -119,14 +131,19 @@ class RecoverySwitch:
     self.cooldown = max(0.0, self.cooldown - dt)
 
     if self.state == NORMAL:
-      reason = self._trigger(tilt, rate, mode, trunk_height, alarm, allow_pred=self.cooldown <= 0.0)
+      reason = self._trigger(
+        tilt, rate, mode, trunk_height, alarm, allow_pred=self.cooldown <= 0.0
+      )
       if reason:
         self.state, self.t_state, self.hold = RECOVERY, 0.0, 0.0
         triggered = reset_policy = True
     elif self.state == RECOVERY:
-      standing = (tilt <= math.radians(c.handback_tilt_deg) and omega <= c.handback_omega
-                  and (trunk_height is None or trunk_height >= c.handback_height_m)
-                  and (base_speed is None or base_speed <= c.handback_speed))
+      standing = (
+        tilt <= math.radians(c.handback_tilt_deg)
+        and omega <= c.handback_omega
+        and (trunk_height is None or trunk_height >= c.handback_height_m)
+        and (base_speed is None or base_speed <= c.handback_speed)
+      )
       self.hold = self.hold + dt if standing else 0.0
       if self.hold >= c.handback_hold_s - 1e-9:
         self.state, self.t_state = BLEND, 0.0
@@ -145,9 +162,15 @@ class RecoverySwitch:
     else:
       alpha = 1.0
     return SwitchOutput(
-      state=self.state, alpha=alpha, triggered=triggered, reset_policy=reset_policy, reason=reason,
+      state=self.state,
+      alpha=alpha,
+      triggered=triggered,
+      reset_policy=reset_policy,
+      reason=reason,
       timed_out=self.state == RECOVERY and self.t_state > c.max_recovery_s,
-      tilt_deg=math.degrees(tilt), tilt_rate_deg_s=math.degrees(rate))
+      tilt_deg=math.degrees(tilt),
+      tilt_rate_deg_s=math.degrees(rate),
+    )
 
   @staticmethod
   def blend(recovery_value, normal_value, alpha: float):

@@ -25,13 +25,18 @@ import torch
 from mjlab.envs import ManagerBasedRlEnv
 from mjlab.rl import MjlabOnPolicyRunner, RslRlVecEnvWrapper
 
-from mjlab_playground.asset_zoo.robots.booster_k1.k1_constants import HOME_KEYFRAME, K1_JOINT_ORDER
+from mjlab_playground.asset_zoo.robots.booster_k1.k1_constants import (
+  HOME_KEYFRAME,
+  K1_JOINT_ORDER,
+)
 from mjlab_playground.getup.config.k1.env_cfgs import booster_k1_getup_env_cfg
 from mjlab_playground.getup.config.k1.rl_cfg import booster_k1_getup_ppo_runner_cfg
 
 
 def main() -> None:
-  cli = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+  cli = argparse.ArgumentParser(
+    description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+  )
   cli.add_argument("--checkpoint", type=Path, required=True)
   cli.add_argument("--output", type=Path, default=None)
   cli.add_argument("--device", default="cuda:0" if torch.cuda.is_available() else "cpu")
@@ -40,23 +45,38 @@ def main() -> None:
   env_cfg = booster_k1_getup_env_cfg(play=True)
   env_cfg.scene.num_envs = 1
   agent_cfg = booster_k1_getup_ppo_runner_cfg()
-  env = RslRlVecEnvWrapper(ManagerBasedRlEnv(cfg=env_cfg, device=args.device), clip_actions=agent_cfg.clip_actions)
+  env = RslRlVecEnvWrapper(
+    ManagerBasedRlEnv(cfg=env_cfg, device=args.device),
+    clip_actions=agent_cfg.clip_actions,
+  )
   try:
     actor_dim = env.unwrapped.observation_manager.group_obs_dim["actor"]
-    print(f"actor input dim: {actor_dim}  terms: {env.unwrapped.observation_manager.active_terms['actor']}")
+    print(
+      f"actor input dim: {actor_dim}  terms: {env.unwrapped.observation_manager.active_terms['actor']}"
+    )
     runner = MjlabOnPolicyRunner(env, asdict(agent_cfg), device=args.device)
-    runner.load(str(args.checkpoint), load_cfg={"actor": True}, strict=True, map_location=args.device)
+    runner.load(
+      str(args.checkpoint),
+      load_cfg={"actor": True},
+      strict=True,
+      map_location=args.device,
+    )
     output = args.output or args.checkpoint.with_suffix(".onnx")
     runner.export_policy_to_onnx(str(output.parent), output.name)
     print(f"exported: {output}")
     print("joint order:", ", ".join(K1_JOINT_ORDER))
     standing = {name: 0.0 for name in K1_JOINT_ORDER}
     import re
+
+    assert HOME_KEYFRAME.joint_pos is not None
     for pattern, value in HOME_KEYFRAME.joint_pos.items():
       for name in K1_JOINT_ORDER:
         if re.fullmatch(pattern, name):
           standing[name] = value
-    print("standing pose (subtract from measured joint pos):", [standing[n] for n in K1_JOINT_ORDER])
+    print(
+      "standing pose (subtract from measured joint pos):",
+      [standing[n] for n in K1_JOINT_ORDER],
+    )
   finally:
     env.close()
 

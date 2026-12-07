@@ -50,21 +50,25 @@ MAX_JOINT_VEL = 20.0  # rad/s, reject states with faster joints
 try:  # single source of truth for the detector thresholds (both files are numpy-only)
   from .recovery_switch import SwitchConfig
 except ImportError:  # loaded as a top-level module (tests without the package)
-  from recovery_switch import SwitchConfig
+  from recovery_switch import SwitchConfig  # pyright: ignore[reportMissingImports]
 
 
 # --- small rotation helpers (batched) ---
+
 
 def quat_to_mat(q: np.ndarray) -> np.ndarray:
   """wxyz quaternion(s) (..., 4) -> rotation matrices (..., 3, 3)."""
   q = np.asarray(q, dtype=np.float64)
   q = q / np.linalg.norm(q, axis=-1, keepdims=True)
   w, x, y, z = np.moveaxis(q, -1, 0)
-  return np.stack([
-    np.stack([1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)], -1),
-    np.stack([2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)], -1),
-    np.stack([2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)], -1),
-  ], -2)
+  return np.stack(
+    [
+      np.stack([1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)], -1),
+      np.stack([2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)], -1),
+      np.stack([2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)], -1),
+    ],
+    -2,
+  )
 
 
 def mat_to_quat(m: np.ndarray) -> np.ndarray:
@@ -82,20 +86,48 @@ def mat_to_quat(m: np.ndarray) -> np.ndarray:
     mm = m[s]
     if case == 0:
       r = np.sqrt(1.0 + tr[s]) * 2
-      q[s] = np.stack([0.25 * r, (mm[:, 2, 1] - mm[:, 1, 2]) / r, (mm[:, 0, 2] - mm[:, 2, 0]) / r,
-                       (mm[:, 1, 0] - mm[:, 0, 1]) / r], -1)
+      q[s] = np.stack(
+        [
+          0.25 * r,
+          (mm[:, 2, 1] - mm[:, 1, 2]) / r,
+          (mm[:, 0, 2] - mm[:, 2, 0]) / r,
+          (mm[:, 1, 0] - mm[:, 0, 1]) / r,
+        ],
+        -1,
+      )
     elif case == 1:
       r = np.sqrt(1.0 + mm[:, 0, 0] - mm[:, 1, 1] - mm[:, 2, 2]) * 2
-      q[s] = np.stack([(mm[:, 2, 1] - mm[:, 1, 2]) / r, 0.25 * r, (mm[:, 0, 1] + mm[:, 1, 0]) / r,
-                       (mm[:, 0, 2] + mm[:, 2, 0]) / r], -1)
+      q[s] = np.stack(
+        [
+          (mm[:, 2, 1] - mm[:, 1, 2]) / r,
+          0.25 * r,
+          (mm[:, 0, 1] + mm[:, 1, 0]) / r,
+          (mm[:, 0, 2] + mm[:, 2, 0]) / r,
+        ],
+        -1,
+      )
     elif case == 2:
       r = np.sqrt(1.0 + mm[:, 1, 1] - mm[:, 0, 0] - mm[:, 2, 2]) * 2
-      q[s] = np.stack([(mm[:, 0, 2] - mm[:, 2, 0]) / r, (mm[:, 0, 1] + mm[:, 1, 0]) / r, 0.25 * r,
-                       (mm[:, 1, 2] + mm[:, 2, 1]) / r], -1)
+      q[s] = np.stack(
+        [
+          (mm[:, 0, 2] - mm[:, 2, 0]) / r,
+          (mm[:, 0, 1] + mm[:, 1, 0]) / r,
+          0.25 * r,
+          (mm[:, 1, 2] + mm[:, 2, 1]) / r,
+        ],
+        -1,
+      )
     else:
       r = np.sqrt(1.0 + mm[:, 2, 2] - mm[:, 0, 0] - mm[:, 1, 1]) * 2
-      q[s] = np.stack([(mm[:, 1, 0] - mm[:, 0, 1]) / r, (mm[:, 0, 2] + mm[:, 2, 0]) / r,
-                       (mm[:, 1, 2] + mm[:, 2, 1]) / r, 0.25 * r], -1)
+      q[s] = np.stack(
+        [
+          (mm[:, 1, 0] - mm[:, 0, 1]) / r,
+          (mm[:, 0, 2] + mm[:, 2, 0]) / r,
+          (mm[:, 1, 2] + mm[:, 2, 1]) / r,
+          0.25 * r,
+        ],
+        -1,
+      )
   q *= np.where(q[:, :1] < 0, -1.0, 1.0)
   return q / np.linalg.norm(q, axis=-1, keepdims=True)
 
@@ -107,8 +139,14 @@ def rotvec_to_mat(r: np.ndarray) -> np.ndarray:
   k = r / np.maximum(theta, 1e-12)[:, None]
   kx, ky, kz = k[:, 0], k[:, 1], k[:, 2]
   zero = np.zeros_like(kx)
-  K = np.stack([np.stack([zero, -kz, ky], -1), np.stack([kz, zero, -kx], -1),
-                np.stack([-ky, kx, zero], -1)], -2)
+  K = np.stack(
+    [
+      np.stack([zero, -kz, ky], -1),
+      np.stack([kz, zero, -kx], -1),
+      np.stack([-ky, kx, zero], -1),
+    ],
+    -2,
+  )
   s, c = np.sin(theta)[:, None, None], np.cos(theta)[:, None, None]
   return np.eye(3)[None] + s * K + (1 - c) * (K @ K)
 
@@ -120,30 +158,45 @@ def _axis_rot(axis: np.ndarray, angle: np.ndarray) -> np.ndarray:
 
 # --- STL bounds ---
 
+
 def _stl_bbox(path: Path) -> tuple[np.ndarray, np.ndarray]:
   data = path.read_bytes()
   n = struct.unpack("<I", data[80:84])[0] if len(data) >= 84 else 0
   if len(data) == 84 + 50 * n:  # binary STL
-    rec = np.frombuffer(data[84:84 + 50 * n],
-                        dtype=np.dtype([("n", "<3f4"), ("v", "<9f4"), ("a", "<u2")]))
+    rec = np.frombuffer(
+      data[84 : 84 + 50 * n],
+      dtype=np.dtype([("n", "<3f4"), ("v", "<9f4"), ("a", "<u2")]),
+    )
     v = rec["v"].reshape(-1, 3).astype(np.float64)
   else:  # ascii STL
-    v = np.array([[float(t) for t in line.split()[1:4]]
-                  for line in data.decode(errors="ignore").splitlines()
-                  if line.strip().startswith("vertex")], dtype=np.float64)
+    v = np.array(
+      [
+        [float(t) for t in line.split()[1:4]]
+        for line in data.decode(errors="ignore").splitlines()
+        if line.strip().startswith("vertex")
+      ],
+      dtype=np.float64,
+    )
   return v.min(0), v.max(0)
 
 
 def _box_corners(lo, hi) -> np.ndarray:
   lo, hi = np.asarray(lo, float), np.asarray(hi, float)
-  return np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
+  return np.array(
+    [[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]
+  )
 
 
 def _floats(text: str | None, default) -> np.ndarray:
-  return np.array([float(t) for t in text.split()]) if text else np.array(default, dtype=float)
+  return (
+    np.array([float(t) for t in text.split()])
+    if text
+    else np.array(default, dtype=float)
+  )
 
 
 # --- kinematics ---
+
 
 @dataclass
 class _Body:
@@ -154,7 +207,9 @@ class _Body:
   joint: str | None = None
   axis: np.ndarray | None = None
   joint_pos: np.ndarray | None = None
-  points: np.ndarray = field(default_factory=lambda: np.zeros((0, 3)))  # collision box corners
+  points: np.ndarray = field(
+    default_factory=lambda: np.zeros((0, 3))
+  )  # collision box corners
 
 
 class K1Kinematics:
@@ -169,16 +224,25 @@ class K1Kinematics:
     xml_path = Path(xml_path)
     root = ET.parse(xml_path).getroot()
     compiler = root.find("compiler")
-    meshdir = xml_path.parent / (compiler.get("meshdir", "") if compiler is not None else "")
+    meshdir = xml_path.parent / (
+      compiler.get("meshdir", "") if compiler is not None else ""
+    )
     meshes = {}
     for m in root.iter("mesh"):
-      if m.get("file"):
+      mesh_file = m.get("file")
+      if mesh_file:
         scale = _floats(m.get("scale"), [1.0, 1.0, 1.0])
-        meshes[m.get("name")] = (meshdir / m.get("file"), scale)
+        meshes[m.get("name")] = (meshdir / mesh_file, scale)
     self.bodies: list[_Body] = []
     world = root.find("worldbody")
-    trunk = next(b for b in world.iter("body") if b.find("freejoint") is not None
-                 or any(j.get("type") == "free" for j in b.findall("joint")))
+    if world is None:
+      raise ValueError("K1 MJCF is missing worldbody")
+    trunk = next(
+      b
+      for b in world.iter("body")
+      if b.find("freejoint") is not None
+      or any(j.get("type") == "free" for j in b.findall("joint"))
+    )
     self._add(trunk, -1, meshes, is_root=True)
     self.index = {b.name: i for i, b in enumerate(self.bodies)}
     self.joint_body = {b.joint: i for i, b in enumerate(self.bodies) if b.joint}
@@ -210,9 +274,14 @@ class K1Kinematics:
         lo, hi = _stl_bbox(path)
         corners = _box_corners(lo * scale, hi * scale)
       elif gtype == "cylinder":
-        corners = _box_corners([-size[0], -size[0], -size[1]], [size[0], size[0], size[1]])
+        corners = _box_corners(
+          [-size[0], -size[0], -size[1]], [size[0], size[0], size[1]]
+        )
       elif gtype == "capsule":
-        corners = _box_corners([-size[0], -size[0], -size[1] - size[0]], [size[0], size[0], size[1] + size[0]])
+        corners = _box_corners(
+          [-size[0], -size[0], -size[1] - size[0]],
+          [size[0], size[0], size[1] + size[0]],
+        )
       elif gtype == "box":
         corners = _box_corners(-size[:3], size[:3])
       else:  # sphere
@@ -227,7 +296,9 @@ class K1Kinematics:
     for child in el.findall("body"):
       self._add(child, me, meshes)
 
-  def fk(self, root_pos: np.ndarray, root_rot: np.ndarray, q: dict[str, np.ndarray]) -> dict:
+  def fk(
+    self, root_pos: np.ndarray, root_rot: np.ndarray, q: dict[str, np.ndarray]
+  ) -> dict:
     """root_pos (N, 3), root_rot (N, 3, 3), q: joint name -> (N,) angles (missing = 0).
     Returns body positions / rotations (B, N, 3[, 3]) and joint axes / anchors in world."""
     n = root_pos.shape[0]
@@ -243,6 +314,7 @@ class K1Kinematics:
       pre = rp @ b.rot
       pos[i] = pp + np.einsum("nij,j->ni", rp, b.pos)
       if b.joint:
+        assert b.axis is not None and b.joint_pos is not None
         angle = q.get(b.joint, np.zeros(n))
         rot[i] = pre @ _axis_rot(b.axis, angle)
         axes[b.joint] = np.einsum("nij,j->ni", pre, b.axis)
@@ -258,7 +330,9 @@ class K1Kinematics:
     out, owner = [], []
     for i, b in enumerate(self.bodies):
       if len(b.points):
-        out.append(f["pos"][i][:, None, :] + np.einsum("nij,pj->npi", f["rot"][i], b.points))
+        out.append(
+          f["pos"][i][:, None, :] + np.einsum("nij,pj->npi", f["rot"][i], b.points)
+        )
         owner.extend([i] * len(b.points))
     return np.concatenate(out, 1), np.array(owner)
 
@@ -282,18 +356,27 @@ class K1Kinematics:
 
 # --- procedural handover states ---
 
+
 def _u(rng, lo, hi, n):
   return rng.uniform(lo, hi, n)
 
 
-def _sample_mode(mode: str, n: int, rng: np.random.Generator, col: dict[str, int], q_home: np.ndarray,
-                 detector: SwitchConfig):
+def _sample_mode(
+  mode: str,
+  n: int,
+  rng: np.random.Generator,
+  col: dict[str, int],
+  q_home: np.ndarray,
+  detector: SwitchConfig,
+):
   """Joint offsets / velocities, lean, root velocity and stance design for one mode."""
   J = len(q_home)
   q = np.tile(q_home, (n, 1)).astype(np.float64)
   qd = np.zeros((n, J))
   d = rng.uniform(0, 1, n)
-  stance = np.zeros((n, 2), dtype=bool)  # legs designed to be on the ground (Left, Right)
+  stance = np.zeros(
+    (n, 2), dtype=bool
+  )  # legs designed to be on the ground (Left, Right)
   flight = np.zeros(n, dtype=bool)
 
   def j(side, name):
@@ -301,8 +384,12 @@ def _sample_mode(mode: str, n: int, rng: np.random.Generator, col: dict[str, int
 
   # arms swing, head looks around
   for s in SIDES:
-    for name, amp, vamp in (("Shoulder_Pitch", 0.5, 2.0), ("Shoulder_Roll", 0.2, 1.0),
-                            ("Elbow_Pitch", 0.3, 1.5), ("Elbow_Yaw", 0.3, 1.5)):
+    for name, amp, vamp in (
+      ("Shoulder_Pitch", 0.5, 2.0),
+      ("Shoulder_Roll", 0.2, 1.0),
+      ("Elbow_Pitch", 0.3, 1.5),
+      ("Elbow_Yaw", 0.3, 1.5),
+    ):
       a = 0.8 if mode == "fall" else amp
       q[:, j(s, name)] += _u(rng, -a, a, n)
       qd[:, j(s, name)] = _u(rng, -vamp, vamp, n) * (2.0 if mode == "fall" else 1.0)
@@ -312,7 +399,9 @@ def _sample_mode(mode: str, n: int, rng: np.random.Generator, col: dict[str, int
 
   lean = np.zeros((n, 3))  # rotation vector of the trunk
   speed = np.zeros(n)
-  heading = np.where(rng.uniform(0, 1, n) < 0.6, _u(rng, -0.5, 0.5, n), _u(rng, -math.pi, math.pi, n))
+  heading = np.where(
+    rng.uniform(0, 1, n) < 0.6, _u(rng, -0.5, 0.5, n), _u(rng, -math.pi, math.pi, n)
+  )
   fall_rate = np.zeros(n)
 
   def random_lean(max_deg):
@@ -323,7 +412,9 @@ def _sample_mode(mode: str, n: int, rng: np.random.Generator, col: dict[str, int
   def trigger_lean(mode_name):
     """Lean + falling rate whose predicted tilt is 0.7-1.1x (d = 0) .. 0.7-1.7x (d = 1) the
     detector threshold of this mode, split randomly between lean and rate."""
-    thr = math.radians(detector.trigger_deg.get(mode_name, detector.default_trigger_deg))
+    thr = math.radians(
+      detector.trigger_deg.get(mode_name, detector.default_trigger_deg)
+    )
     pred = thr * (rng.uniform(0.7, 1.1, n) + 0.6 * d * rng.uniform(0, 1, n))
     beta = rng.uniform(0.3, 0.9, n)
     theta = np.minimum(beta * pred, math.radians(detector.hard_deg))
@@ -348,38 +439,75 @@ def _sample_mode(mode: str, n: int, rng: np.random.Generator, col: dict[str, int
       stance[:, k] = is_stance
       swing = ~is_stance
       # stance-like legs: small offsets; double support: one leg ahead, one behind
-      hip = np.where(single, _u(rng, -0.25, 0.25, n), np.where(rng.uniform(0, 1, n) < 0.5, -1, 1) * _u(rng, 0, 0.3, n))
+      hip = np.where(
+        single,
+        _u(rng, -0.25, 0.25, n),
+        np.where(rng.uniform(0, 1, n) < 0.5, -1, 1) * _u(rng, 0, 0.3, n),
+      )
       q[:, j(s, "Hip_Pitch")] += np.where(swing, _u(rng, sw[0], sw[1], n), hip)
       knee = np.where(swing, _u(rng, sw[2], sw[3], n), _u(rng, -0.15, 0.35, n))
       q[:, j(s, "Knee_Pitch")] += knee
       q[:, j(s, "Ankle_Pitch")] += np.where(
-        swing, -0.5 * (q[:, j(s, "Hip_Pitch")] - q_home[j(s, "Hip_Pitch")] + knee) + _u(rng, -0.1, 0.1, n),
-        _u(rng, -0.15, 0.15, n))
+        swing,
+        -0.5 * (q[:, j(s, "Hip_Pitch")] - q_home[j(s, "Hip_Pitch")] + knee)
+        + _u(rng, -0.1, 0.1, n),
+        _u(rng, -0.15, 0.15, n),
+      )
       abduct = 1.0 if s == "Left" else -1.0
-      q[:, j(s, "Hip_Roll")] += np.where(swing, abduct * _u(rng, -0.1, 0.15, n), _u(rng, -0.08, 0.08, n))
-      q[:, j(s, "Hip_Yaw")] += np.where(swing, _u(rng, -0.2, 0.2, n), _u(rng, -0.08, 0.08, n))
+      q[:, j(s, "Hip_Roll")] += np.where(
+        swing, abduct * _u(rng, -0.1, 0.15, n), _u(rng, -0.08, 0.08, n)
+      )
+      q[:, j(s, "Hip_Yaw")] += np.where(
+        swing, _u(rng, -0.2, 0.2, n), _u(rng, -0.08, 0.08, n)
+      )
       q[:, j(s, "Ankle_Roll")] += _u(rng, -0.08, 0.08, n)
-      for name, vmax in (("Hip_Pitch", sw[4]), ("Knee_Pitch", sw[5]), ("Ankle_Pitch", 3.0),
-                         ("Hip_Roll", 1.5), ("Hip_Yaw", 1.5), ("Ankle_Roll", 1.5)):
+      for name, vmax in (
+        ("Hip_Pitch", sw[4]),
+        ("Knee_Pitch", sw[5]),
+        ("Ankle_Pitch", 3.0),
+        ("Hip_Roll", 1.5),
+        ("Hip_Yaw", 1.5),
+        ("Ankle_Roll", 1.5),
+      ):
         qd[:, j(s, name)] = np.where(swing, _u(rng, -vmax, vmax, n), 0.0)
   elif mode == "kick":
     speed = _u(rng, 0.0, 0.3, n)
     phase = rng.choice(3, n, p=[0.3, 0.5, 0.2])  # backswing, swing, follow-through
     lean, fall_rate = trigger_lean("kick")
-    lean[:, 1] -= _u(rng, 0.0, 1.0, n) * 0.15  # kicking posture: trunk leans back (towards -x)
+    lean[:, 1] -= (
+      _u(rng, 0.0, 1.0, n) * 0.15
+    )  # kicking posture: trunk leans back (towards -x)
     for k, s in enumerate(SIDES):
       is_stance = side == k
       stance[:, k] = is_stance
       kick = ~is_stance
-      hip = np.select([phase == 0, phase == 1], [_u(rng, 0.1, 0.5, n), -_u(rng, 0.3, 1.1, n)], -_u(rng, 0.8, 1.3, n))
-      knee = np.select([phase == 0, phase == 1], [_u(rng, 0.5, 1.2, n), _u(rng, 0.0, 0.6, n)], _u(rng, 0.0, 0.3, n))
-      hip_v = np.select([phase == 0, phase == 1], [_u(rng, -2, 4, n), -_u(rng, 3, 10, n)], -_u(rng, 0, 3, n))
+      hip = np.select(
+        [phase == 0, phase == 1],
+        [_u(rng, 0.1, 0.5, n), -_u(rng, 0.3, 1.1, n)],
+        -_u(rng, 0.8, 1.3, n),
+      )
+      knee = np.select(
+        [phase == 0, phase == 1],
+        [_u(rng, 0.5, 1.2, n), _u(rng, 0.0, 0.6, n)],
+        _u(rng, 0.0, 0.3, n),
+      )
+      hip_v = np.select(
+        [phase == 0, phase == 1],
+        [_u(rng, -2, 4, n), -_u(rng, 3, 10, n)],
+        -_u(rng, 0, 3, n),
+      )
       q[:, j(s, "Hip_Pitch")] += np.where(kick, hip, _u(rng, -0.15, 0.2, n))
       q[:, j(s, "Knee_Pitch")] += np.where(kick, knee, _u(rng, 0.0, 0.3, n))
-      q[:, j(s, "Ankle_Pitch")] += np.where(kick, _u(rng, -0.3, 0.3, n), _u(rng, -0.1, 0.1, n))
+      q[:, j(s, "Ankle_Pitch")] += np.where(
+        kick, _u(rng, -0.3, 0.3, n), _u(rng, -0.1, 0.1, n)
+      )
       abduct = 1.0 if s == "Left" else -1.0
-      q[:, j(s, "Hip_Roll")] += np.where(kick, abduct * _u(rng, -0.05, 0.2, n), _u(rng, -0.08, 0.08, n))
-      q[:, j(s, "Hip_Yaw")] += np.where(kick, _u(rng, -0.3, 0.3, n), _u(rng, -0.05, 0.05, n))
+      q[:, j(s, "Hip_Roll")] += np.where(
+        kick, abduct * _u(rng, -0.05, 0.2, n), _u(rng, -0.08, 0.08, n)
+      )
+      q[:, j(s, "Hip_Yaw")] += np.where(
+        kick, _u(rng, -0.3, 0.3, n), _u(rng, -0.05, 0.05, n)
+      )
       q[:, j(s, "Ankle_Roll")] += _u(rng, -0.08, 0.08, n)
       qd[:, j(s, "Hip_Pitch")] = np.where(kick, hip_v, 0.0)
       qd[:, j(s, "Knee_Pitch")] = np.where(kick, _u(rng, -8, 8, n), 0.0)
@@ -387,7 +515,11 @@ def _sample_mode(mode: str, n: int, rng: np.random.Generator, col: dict[str, int
   else:  # fall
     lean = random_lean(1.0)  # direction only, magnitude set below
     theta = np.radians(_u(rng, 20.0, 35.0, n) + 35.0 * d * rng.uniform(0, 1, n))
-    lean = lean / np.maximum(np.linalg.norm(lean, axis=-1, keepdims=True), 1e-9) * theta[:, None]
+    lean = (
+      lean
+      / np.maximum(np.linalg.norm(lean, axis=-1, keepdims=True), 1e-9)
+      * theta[:, None]
+    )
     fall_rate = _u(rng, 1.0, 2.0, n) + 2.5 * d * rng.uniform(0, 1, n)
     for s in SIDES:
       for name in LEG:
@@ -408,12 +540,24 @@ def _sample_mode(mode: str, n: int, rng: np.random.Generator, col: dict[str, int
   axis = np.where(lean_norm > 1e-3, lean / np.maximum(lean_norm, 1e-9), rand_axis)
   ang_vel = axis * fall_rate[:, None]
   ang_vel[:, 2] += _u(rng, -0.5, 0.5, n)
-  lin_vel = np.stack([speed * np.cos(heading), speed * np.sin(heading), _u(rng, -0.1, 0.1, n)], -1)
-  return {"q": q, "qd": qd, "d": d, "lean": lean, "lin_vel": lin_vel, "ang_vel": ang_vel,
-          "stance": stance, "flight": flight}
+  lin_vel = np.stack(
+    [speed * np.cos(heading), speed * np.sin(heading), _u(rng, -0.1, 0.1, n)], -1
+  )
+  return {
+    "q": q,
+    "qd": qd,
+    "d": d,
+    "lean": lean,
+    "lin_vel": lin_vel,
+    "ang_vel": ang_vel,
+    "stance": stance,
+    "flight": flight,
+  }
 
 
-def _finalize(kin: K1Kinematics, mode: str, s: dict, rng, col, lo, hi, joint_names, clearance):
+def _finalize(
+  kin: K1Kinematics, mode: str, s: dict, rng, col, lo, hi, joint_names, clearance
+):
   """Place on the ground, hold planted feet still, reject bad samples."""
   n = s["q"].shape[0]
   q = np.clip(s["q"], lo, hi)
@@ -459,18 +603,30 @@ def _finalize(kin: K1Kinematics, mode: str, s: dict, rng, col, lo, hi, joint_nam
     foot = kin.index[FOOT_BODY[side]]
     p = f["pos"][foot][sel]
     joints = [f"{side}_{name}" for name in LEG]
-    sub = {key: {jn: val[sel] for jn, val in f[key].items()} for key in ("axes", "anchors")}
+    sub = {
+      key: {jn: val[sel] for jn, val in f[key].items()} for key in ("axes", "anchors")
+    }
     Jl = kin.jacobian(sub, p, joints)
-    xi = np.concatenate([lin_vel[sel] + np.cross(ang_vel[sel], p - root[sel]), ang_vel[sel]], -1)
-    JJt = Jl @ np.swapaxes(Jl, 1, 2) + (0.01 ** 2) * np.eye(6)[None]
+    xi = np.concatenate(
+      [lin_vel[sel] + np.cross(ang_vel[sel], p - root[sel]), ang_vel[sel]], -1
+    )
+    JJt = Jl @ np.swapaxes(Jl, 1, 2) + (0.01**2) * np.eye(6)[None]
     v = -np.einsum("nji,nj->ni", Jl, np.linalg.solve(JJt, xi[..., None])[..., 0])
     idx = np.where(sel)[0]
     for c, jn in enumerate(joints):
       qd[idx, col[jn]] = v[:, c]
   ok &= np.abs(qd).max(1) <= MAX_JOINT_VEL
   ok &= np.isfinite(qd).all(1) & np.isfinite(q).all(1)
-  return {"q": q[ok], "qd": qd[ok], "d": s["d"][ok], "root_z": root_z[ok], "rot": rot[ok],
-          "lin_vel": lin_vel[ok], "ang_vel": ang_vel[ok], "planted": planted[ok]}
+  return {
+    "q": q[ok],
+    "qd": qd[ok],
+    "d": s["d"][ok],
+    "root_z": root_z[ok],
+    "rot": rot[ok],
+    "lin_vel": lin_vel[ok],
+    "ang_vel": ang_vel[ok],
+    "planted": planted[ok],
+  }
 
 
 def generate_procedural_bank(
@@ -491,11 +647,13 @@ def generate_procedural_bank(
   col = {name: i for i, name in enumerate(joint_names)}
   lo, hi = joint_limits[:, 0], joint_limits[:, 1]
   parts = []
-  for m, mode in enumerate(modes):
+  for mode in modes:
     got, tries = [], 0
     while sum(len(g["d"]) for g in got) < n_per_mode and tries < 20:
       tries += 1
-      s = _sample_mode(mode, max(256, int(1.6 * n_per_mode)), rng, col, q_home, detector)
+      s = _sample_mode(
+        mode, max(256, int(1.6 * n_per_mode)), rng, col, q_home, detector
+      )
       got.append(_finalize(kin, mode, s, rng, col, lo, hi, joint_names, clearance))
     cat = {k: np.concatenate([g[k] for g in got], 0)[:n_per_mode] for k in got[0]}
     cat["mode"] = np.full(len(cat["d"]), MODES.index(mode), dtype=np.int8)
@@ -515,12 +673,31 @@ def generate_procedural_bank(
   }
 
 
-BANK_KEYS = ("mode", "difficulty", "root_z", "root_quat", "root_lin_vel", "root_ang_vel",
-             "joint_pos", "joint_vel")
+BANK_KEYS = (
+  "mode",
+  "difficulty",
+  "root_z",
+  "root_quat",
+  "root_lin_vel",
+  "root_ang_vel",
+  "joint_pos",
+  "joint_vel",
+)
 
 
 def save_bank(path: str | Path, bank: dict[str, np.ndarray]) -> None:
-  np.savez_compressed(path, **{k: bank[k] for k in (*BANK_KEYS, "joint_names")})
+  np.savez_compressed(
+    path,
+    mode=bank["mode"],
+    difficulty=bank["difficulty"],
+    root_z=bank["root_z"],
+    root_quat=bank["root_quat"],
+    root_lin_vel=bank["root_lin_vel"],
+    root_ang_vel=bank["root_ang_vel"],
+    joint_pos=bank["joint_pos"],
+    joint_vel=bank["joint_vel"],
+    joint_names=bank["joint_names"],
+  )
 
 
 def load_bank(path: str | Path, joint_names: list[str]) -> dict[str, np.ndarray]:
@@ -534,8 +711,12 @@ def load_bank(path: str | Path, joint_names: list[str]) -> dict[str, np.ndarray]
   order = [names.index(jn) for jn in joint_names]
   n = data["root_z"].shape[0]
   return {
-    "mode": data["mode"].astype(np.int8) if "mode" in data else np.full(n, len(MODES), np.int8),
-    "difficulty": data["difficulty"].astype(np.float32) if "difficulty" in data else np.full(n, 0.5, np.float32),
+    "mode": data["mode"].astype(np.int8)
+    if "mode" in data
+    else np.full(n, len(MODES), np.int8),
+    "difficulty": data["difficulty"].astype(np.float32)
+    if "difficulty" in data
+    else np.full(n, 0.5, np.float32),
     "root_z": data["root_z"].astype(np.float32),
     "root_quat": data["root_quat"].astype(np.float32),
     "root_lin_vel": data["root_lin_vel"].astype(np.float32),

@@ -32,7 +32,11 @@ from mjlab.utils.lab_api.math import quat_apply, quat_inv, quat_mul, yaw_quat
 from mjlab_playground.getup import mdp
 from mjlab_playground.getup.config.k1.push import CALM_HOLD_S, robot_state
 from mjlab_playground.getup.config.k1.recovery_switch import SwitchConfig
-from mjlab_playground.getup.mdp.rewards import _is_at_desired_height, _is_upright, gated_posture_reward
+from mjlab_playground.getup.mdp.rewards import (
+  _is_at_desired_height,
+  _is_upright,
+  gated_posture_reward,
+)
 
 if TYPE_CHECKING:
   from mjlab.envs import ManagerBasedRlEnv
@@ -40,11 +44,22 @@ if TYPE_CHECKING:
   from mjlab.managers.metrics_manager import MetricsTermCfg
   from mjlab.managers.reward_manager import RewardTermCfg
 
+_DEFAULT_ASSET_CFG = SceneEntityCfg("robot")
+
 START_TYPES = ("drop", "stand", "walk", "run", "kick", "fall", "bank")
 HANDOVER_TYPES = START_TYPES[2:]
-FIRST_HANDOVER = 2  # start type id of "walk"; bank mode m -> start type FIRST_HANDOVER + m
-DEFAULT_START_WEIGHTS = {"drop": 0.25, "stand": 0.15, "walk": 0.12, "run": 0.08, "kick": 0.12,
-                         "fall": 0.18, "bank": 0.10}  # bank weight is used only if bank files are given
+FIRST_HANDOVER = (
+  2  # start type id of "walk"; bank mode m -> start type FIRST_HANDOVER + m
+)
+DEFAULT_START_WEIGHTS = {
+  "drop": 0.25,
+  "stand": 0.15,
+  "walk": 0.12,
+  "run": 0.08,
+  "kick": 0.12,
+  "fall": 0.18,
+  "bank": 0.10,
+}  # bank weight is used only if bank files are given
 
 
 def _ids(env_ids, n: int, device) -> torch.Tensor:
@@ -56,6 +71,7 @@ def _ids(env_ids, n: int, device) -> torch.Tensor:
 
 
 # --- start states ---
+
 
 class reset_recovery_start:
   """Reset event: choose each episode's start type and write the start state.
@@ -92,18 +108,27 @@ class reset_recovery_start:
     robot = self._robot
     names = list(robot.joint_names)
     q_home = robot.data.default_joint_pos[0].detach().cpu().numpy().astype(np.float64)
-    limits = robot.data.soft_joint_pos_limits[0].detach().cpu().numpy().astype(np.float64)
+    limits = (
+      robot.data.soft_joint_pos_limits[0].detach().cpu().numpy().astype(np.float64)
+    )
     parts = []
     if procedural_per_mode > 0:
       kin = K1Kinematics(K1_XML)
-      parts.append(generate_procedural_bank(kin, names, q_home, limits, int(procedural_per_mode), int(seed)))
+      parts.append(
+        generate_procedural_bank(
+          kin, names, q_home, limits, int(procedural_per_mode), int(seed)
+        )
+      )
     for path in bank_paths or ():
       parts.append(load_bank(path, names))
     if not parts:
       self._bank = {}
       return
     dev = self._env.device
-    self._bank = {k: torch.as_tensor(np.concatenate([p[k] for p in parts], 0), device=dev) for k in BANK_KEYS}
+    self._bank = {
+      k: torch.as_tensor(np.concatenate([p[k] for p in parts], 0), device=dev)
+      for k in BANK_KEYS
+    }
     self._bank["mode"] = self._bank["mode"].long()
     for k in BANK_KEYS[1:]:
       self._bank[k] = self._bank[k].float()
@@ -113,8 +138,10 @@ class reset_recovery_start:
       if len(idx):
         diff, order = torch.sort(self._bank["difficulty"][idx])
         self._pools[t] = (idx[order], diff)
-    print("[reset_recovery_start] handover states: "
-          + ", ".join(f"{START_TYPES[t]} {len(p[0])}" for t, p in self._pools.items()))
+    print(
+      "[reset_recovery_start] handover states: "
+      + ", ".join(f"{START_TYPES[t]} {len(p[0])}" for t, p in self._pools.items())
+    )
 
   def __call__(
     self,
@@ -135,51 +162,86 @@ class reset_recovery_start:
     ids = _ids(env_ids, env.num_envs, dev)
     if len(ids) == 0:
       return
-    weights = torch.tensor([float(start_weights.get(t, 0.0)) for t in START_TYPES], device=dev)
+    weights = torch.tensor(
+      [float(start_weights.get(t, 0.0)) for t in START_TYPES], device=dev
+    )
     for t in range(FIRST_HANDOVER, len(START_TYPES)):
       if t not in self._pools:
         weights[t] = 0.0
     if float(weights.sum()) <= 0.0:
-      raise ValueError(f"no start type available for start_weights={start_weights} "
-                       f"(handover pools: {[START_TYPES[t] for t in self._pools]})")
+      raise ValueError(
+        f"no start type available for start_weights={start_weights} "
+        f"(handover pools: {[START_TYPES[t] for t in self._pools]})"
+      )
     types = torch.multinomial(weights, len(ids), replacement=True)
     if "start_type" not in env.extras:
       env.extras["start_type"] = torch.zeros(env.num_envs, dtype=torch.long, device=dev)
     if "settle_mask" not in env.extras:
-      env.extras["settle_mask"] = torch.zeros(env.num_envs, dtype=torch.bool, device=dev)
+      env.extras["settle_mask"] = torch.zeros(
+        env.num_envs, dtype=torch.bool, device=dev
+      )
     env.extras["start_type"][ids] = types
 
     for t, prob in ((0, 1.0), (1, 0.0)):  # drop / stand: the getup task's reset
       sel = ids[types == t]
       if len(sel):
-        mdp.reset_fallen_or_standing(env, sel.int(), fall_probability=prob, fall_height=fall_height,
-                                     velocity_range=velocity_range, asset_cfg=self._asset_cfg)
+        mdp.reset_fallen_or_standing(
+          env,
+          sel.int(),
+          fall_probability=prob,
+          fall_height=fall_height,
+          velocity_range=velocity_range,
+          asset_cfg=self._asset_cfg,
+        )
     ho = types >= FIRST_HANDOVER
     if bool(ho.any()):
       self._write_handover(env, ids[ho], types[ho], float(difficulty))
 
-  def _write_handover(self, env, ids: torch.Tensor, types: torch.Tensor, difficulty: float) -> None:
+  def _write_handover(
+    self, env, ids: torch.Tensor, types: torch.Tensor, difficulty: float
+  ) -> None:
+    assert self._bank is not None
     dev, k = env.device, len(ids)
     pick = torch.zeros(k, dtype=torch.long, device=dev)
     for t in types.unique().tolist():
       sel = types == t
       idx, diff = self._pools[t]
-      count = torch.searchsorted(diff, torch.tensor([difficulty], device=dev), right=True).clamp(min=1)
-      r = (torch.rand(int(sel.sum()), device=dev) * count).long().clamp(max=len(idx) - 1)
+      count = torch.searchsorted(
+        diff, torch.tensor([difficulty], device=dev), right=True
+      ).clamp(min=1)
+      r = (
+        (torch.rand(int(sel.sum()), device=dev) * count).long().clamp(max=len(idx) - 1)
+      )
       pick[sel] = idx[r]
     b = {key: val[pick] for key, val in self._bank.items()}
     yaw = (torch.rand(k, device=dev) * 2 - 1) * math.pi
-    q_yaw = torch.stack([torch.cos(yaw / 2), torch.zeros_like(yaw), torch.zeros_like(yaw), torch.sin(yaw / 2)], -1)
+    q_yaw = torch.stack(
+      [
+        torch.cos(yaw / 2),
+        torch.zeros_like(yaw),
+        torch.zeros_like(yaw),
+        torch.sin(yaw / 2),
+      ],
+      -1,
+    )
     pos = env.scene.env_origins[ids].clone()
     pos[:, 2] += b["root_z"]
-    root = torch.cat([pos, quat_mul(q_yaw, b["root_quat"]), quat_apply(q_yaw, b["root_lin_vel"]),
-                      quat_apply(q_yaw, b["root_ang_vel"])], -1)
+    root = torch.cat(
+      [
+        pos,
+        quat_mul(q_yaw, b["root_quat"]),
+        quat_apply(q_yaw, b["root_lin_vel"]),
+        quat_apply(q_yaw, b["root_ang_vel"]),
+      ],
+      -1,
+    )
     self._robot.write_root_state_to_sim(root, env_ids=ids)
     self._robot.write_joint_state_to_sim(b["joint_pos"], b["joint_vel"], env_ids=ids)
     env.extras["settle_mask"][ids] = False  # the policy acts from the first step
 
 
 # --- rewards ---
+
 
 class fall_event_penalty:
   """1 in the step a robot falls (trunk < 0.30 m or tilt > 60 deg) after having been up.
@@ -200,26 +262,40 @@ class fall_event_penalty:
     self._armed[ids] = False
     self._stand_run[ids] = 0
 
-  def __call__(self, env: ManagerBasedRlEnv, desired_height: float, rearm_s: float = 0.5,
-               asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")) -> torch.Tensor:
+  def __call__(
+    self,
+    env: ManagerBasedRlEnv,
+    desired_height: float,
+    rearm_s: float = 0.5,
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+  ) -> torch.Tensor:
     robot = env.scene[asset_cfg.name]
     standing, fallen, _ = robot_state(robot, desired_height)
-    if bool(self._fresh.any()):  # first step of an episode: state is the new start state
+    if bool(
+      self._fresh.any()
+    ):  # first step of an episode: state is the new start state
       arm = ~fallen
       start = env.extras.get("start_type")
       if start is not None:
         arm = arm & (start != 0)
       self._armed = torch.where(self._fresh, arm, self._armed)
       self._fresh[:] = False
-    self._stand_run = torch.where(standing, self._stand_run + 1, torch.zeros_like(self._stand_run))
+    self._stand_run = torch.where(
+      standing, self._stand_run + 1, torch.zeros_like(self._stand_run)
+    )
     hit = self._armed & fallen
     rearm = self._stand_run >= max(1, int(round(rearm_s / env.step_dt)))
     self._armed = (self._armed | rearm) & ~fallen
     return hit.float()
 
 
-def ground_impact_penalty(env: ManagerBasedRlEnv, sensor_name: str, threshold_n: float = 300.0,
-                          scale_n: float = 1000.0, settle_steps: int = 50) -> torch.Tensor:
+def ground_impact_penalty(
+  env: ManagerBasedRlEnv,
+  sensor_name: str,
+  threshold_n: float = 300.0,
+  scale_n: float = 1000.0,
+  settle_steps: int = 50,
+) -> torch.Tensor:
   """Sum over the sensor's bodies (head, trunk) of (peak ground force in the step - threshold)
   / scale, i.e. per kN above the threshold. Not counted during a drop's settle second."""
   data = env.scene[sensor_name].data
@@ -230,36 +306,58 @@ def ground_impact_penalty(env: ManagerBasedRlEnv, sensor_name: str, threshold_n:
   penalty = torch.clamp(force - threshold_n, min=0.0).sum(dim=-1) / scale_n
   settle = env.extras.get("settle_mask")
   if settle is not None:
-    penalty = torch.where(settle & (env.episode_length_buf <= settle_steps), torch.zeros_like(penalty), penalty)
+    penalty = torch.where(
+      settle & (env.episode_length_buf <= settle_steps),
+      torch.zeros_like(penalty),
+      penalty,
+    )
   return penalty
 
 
-def calm_standing_reward(env: ManagerBasedRlEnv, desired_height: float, speed_scale: float = 0.3,
-                         omega_scale: float = 1.0,
-                         asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")) -> torch.Tensor:
+def calm_standing_reward(
+  env: ManagerBasedRlEnv,
+  desired_height: float,
+  speed_scale: float = 0.3,
+  omega_scale: float = 1.0,
+  asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
   """Upright at standing height AND still: exp(-(v_xy/0.3)^2) * exp(-(|omega|/1)^2)."""
   robot = env.scene[asset_cfg.name]
-  standing = _is_upright(robot, 0.05) * _is_at_desired_height(robot, desired_height, 0.02)
+  standing = _is_upright(robot, 0.05) * _is_at_desired_height(
+    robot, desired_height, 0.02
+  )
   v = torch.norm(robot.data.root_link_lin_vel_w[:, :2], dim=-1)
   w = torch.norm(robot.data.root_link_ang_vel_b, dim=-1)
-  return standing * torch.exp(-torch.square(v / speed_scale)) * torch.exp(-torch.square(w / omega_scale))
+  return (
+    standing
+    * torch.exp(-torch.square(v / speed_scale))
+    * torch.exp(-torch.square(w / omega_scale))
+  )
 
 
 class calm_gated_posture_reward(gated_posture_reward):
   """Getup posture reward, but only when the robot is also calm (|v_xy| < max_speed and
   |omega| < max_omega), so it does not hold the legs still while the robot needs to step."""
 
-  def __call__(self, env: ManagerBasedRlEnv, std: dict[str, float], orientation_threshold: float = 0.01,
-               max_speed: float = 0.3, max_omega: float = 1.0,
-               asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")) -> torch.Tensor:
+  def __call__(
+    self,
+    env: ManagerBasedRlEnv,
+    std: dict[str, float],
+    orientation_threshold: float = 0.01,
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+    max_speed: float = 0.3,
+    max_omega: float = 1.0,
+  ) -> torch.Tensor:
     reward = super().__call__(env, std, orientation_threshold, asset_cfg)
     robot = env.scene[asset_cfg.name]
     calm = (torch.norm(robot.data.root_link_lin_vel_w[:, :2], dim=-1) < max_speed) & (
-      torch.norm(robot.data.root_link_ang_vel_b, dim=-1) < max_omega)
+      torch.norm(robot.data.root_link_ang_vel_b, dim=-1) < max_omega
+    )
     return reward * calm.float()
 
 
 # --- statistics ---
+
 
 class recovery_stats:
   """Handover episodes (start types walk / run / kick / fall / bank), timed from the start =
@@ -278,14 +376,22 @@ class recovery_stats:
   def __init__(self, cfg: MetricsTermCfg, env: ManagerBasedRlEnv):
     n, dev = env.num_envs, env.device
     self._env = env
-    self._type = torch.zeros(n, dtype=torch.long, device=dev)  # snapshot of this episode's type
+    self._type = torch.zeros(
+      n, dtype=torch.long, device=dev
+    )  # snapshot of this episode's type
     self._t = torch.zeros(n, dtype=torch.long, device=dev)
     self._fall = torch.full((n,), -1, dtype=torch.long, device=dev)
     self._getup = torch.full((n,), -1, dtype=torch.long, device=dev)
     self._recover = torch.full((n,), -1, dtype=torch.long, device=dev)
     self._calm_run = torch.zeros(n, dtype=torch.long, device=dev)
-    keys = ["rec_fell", "rec_recovered", "rec_recover_within_1s", "rec_recover_within_2s",
-            "rec_getup_within_1s", "rec_getup_within_2_5s"] + [f"rec_fell_{t}" for t in HANDOVER_TYPES]
+    keys = [
+      "rec_fell",
+      "rec_recovered",
+      "rec_recover_within_1s",
+      "rec_recover_within_2s",
+      "rec_getup_within_1s",
+      "rec_getup_within_2_5s",
+    ] + [f"rec_fell_{t}" for t in HANDOVER_TYPES]
     self._last = {f"Episode_Metrics/{k}": torch.tensor(0.0, device=dev) for k in keys}
 
   def reset(self, env_ids: torch.Tensor | slice | None = None) -> None:
@@ -304,7 +410,12 @@ class recovery_stats:
     ty = self._type[ids]
     ho = ty >= FIRST_HANDOVER
     if bool(ho.any()):
-      fs, gs, rs, ty = self._fall[ids][ho], self._getup[ids][ho], self._recover[ids][ho], ty[ho]
+      fs, gs, rs, ty = (
+        self._fall[ids][ho],
+        self._getup[ids][ho],
+        self._recover[ids][ho],
+        ty[ho],
+      )
       fell = fs >= 0
       self._last["Episode_Metrics/rec_fell"] = fell.float().mean()
       for k, name in enumerate(HANDOVER_TYPES):
@@ -315,17 +426,29 @@ class recovery_stats:
         ok = rs[~fell] >= 0
         t = rs[~fell].float() * dt
         self._last["Episode_Metrics/rec_recovered"] = ok.float().mean()
-        self._last["Episode_Metrics/rec_recover_within_1s"] = (ok & (t <= 1.0)).float().mean()
-        self._last["Episode_Metrics/rec_recover_within_2s"] = (ok & (t <= 2.0)).float().mean()
+        self._last["Episode_Metrics/rec_recover_within_1s"] = (
+          (ok & (t <= 1.0)).float().mean()
+        )
+        self._last["Episode_Metrics/rec_recover_within_2s"] = (
+          (ok & (t <= 2.0)).float().mean()
+        )
       if bool(fell.any()):
         ok = gs[fell] >= 0
         t = (gs[fell] - fs[fell]).float() * dt
-        self._last["Episode_Metrics/rec_getup_within_1s"] = (ok & (t <= 1.0)).float().mean()
-        self._last["Episode_Metrics/rec_getup_within_2_5s"] = (ok & (t <= 2.5)).float().mean()
+        self._last["Episode_Metrics/rec_getup_within_1s"] = (
+          (ok & (t <= 1.0)).float().mean()
+        )
+        self._last["Episode_Metrics/rec_getup_within_2_5s"] = (
+          (ok & (t <= 2.5)).float().mean()
+        )
     log.update(self._last)
 
-  def __call__(self, env: ManagerBasedRlEnv, desired_height: float,
-               asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")) -> torch.Tensor:
+  def __call__(
+    self,
+    env: ManagerBasedRlEnv,
+    desired_height: float,
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+  ) -> torch.Tensor:
     start = env.extras.get("start_type")
     if start is not None:
       self._type.copy_(start)
@@ -338,17 +461,25 @@ class recovery_stats:
     has_fallen = self._fall >= 0
     new_up = has_fallen & standing & (self._getup < 0) & (t > self._fall)
     self._getup[new_up] = t[new_up]
-    self._calm_run = torch.where(calm & ~has_fallen & ~recovered, self._calm_run + 1,
-                                 torch.zeros_like(self._calm_run))
+    self._calm_run = torch.where(
+      calm & ~has_fallen & ~recovered,
+      self._calm_run + 1,
+      torch.zeros_like(self._calm_run),
+    )
     hold = int(round(CALM_HOLD_S / env.step_dt))
     new_rec = (self._calm_run >= hold) & ~recovered
-    self._recover[new_rec] = t[new_rec] - hold + 1  # step at which the calm stretch began
+    self._recover[new_rec] = (
+      t[new_rec] - hold + 1
+    )  # step at which the calm stretch began
     return (self._recover >= 0).float()
 
 
 # --- detector (batched, same rule as recovery_switch) and recorder for real handover states ---
 
-def tilt_and_rate_torch(gravity_b: torch.Tensor, gyro_b: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+
+def tilt_and_rate_torch(
+  gravity_b: torch.Tensor, gyro_b: torch.Tensor
+) -> tuple[torch.Tensor, torch.Tensor]:
   u = -gravity_b / torch.norm(gravity_b, dim=-1, keepdim=True).clamp(min=1e-9)
   tilt = torch.acos(u[:, 2].clamp(-1.0, 1.0))
   s = torch.sqrt(u[:, 0] ** 2 + u[:, 1] ** 2)
@@ -373,8 +504,14 @@ class HandoverRecorder:
   Modes named walk / run / kick join those pools in training; other names go to "bank".
   """
 
-  def __init__(self, env, mode_names=("walk", "run", "kick"), cfg: SwitchConfig | None = None,
-               pre_s: float = 0.1, asset_name: str = "robot"):
+  def __init__(
+    self,
+    env,
+    mode_names=("walk", "run", "kick"),
+    cfg: SwitchConfig | None = None,
+    pre_s: float = 0.1,
+    asset_name: str = "robot",
+  ):
     from mjlab_playground.getup.config.k1.handover_kin import MODES
 
     self.env = env.unwrapped if hasattr(env, "unwrapped") else env
@@ -382,10 +519,17 @@ class HandoverRecorder:
     self.cfg = cfg or SwitchConfig()
     n, dev = self.env.num_envs, self.env.device
     self.mode_names = list(mode_names)
-    self._limit = torch.tensor([math.radians(self.cfg.trigger_deg.get(m, self.cfg.default_trigger_deg))
-                                for m in self.mode_names], device=dev)
-    self._bank_mode = torch.tensor([MODES.index(m) if m in MODES else len(MODES) for m in self.mode_names],
-                                   device=dev)
+    self._limit = torch.tensor(
+      [
+        math.radians(self.cfg.trigger_deg.get(m, self.cfg.default_trigger_deg))
+        for m in self.mode_names
+      ],
+      device=dev,
+    )
+    self._bank_mode = torch.tensor(
+      [MODES.index(m) if m in MODES else len(MODES) for m in self.mode_names],
+      device=dev,
+    )
     self._ring = deque(maxlen=max(1, int(round(pre_s / self.env.step_dt))) + 1)
     self._done = torch.zeros(n, dtype=torch.bool, device=dev)
     self._rows: list[torch.Tensor] = []
@@ -395,8 +539,17 @@ class HandoverRecorder:
     d = self.robot.data
     q_inv = quat_inv(yaw_quat(d.root_link_quat_w))
     z = d.root_link_pos_w[:, 2:3] - self.env.scene.env_origins[:, 2:3]
-    return torch.cat([z, quat_mul(q_inv, d.root_link_quat_w), quat_apply(q_inv, d.root_link_lin_vel_w),
-                      quat_apply(q_inv, d.root_link_ang_vel_w), d.joint_pos, d.joint_vel], -1)
+    return torch.cat(
+      [
+        z,
+        quat_mul(q_inv, d.root_link_quat_w),
+        quat_apply(q_inv, d.root_link_lin_vel_w),
+        quat_apply(q_inv, d.root_link_ang_vel_w),
+        d.joint_pos,
+        d.joint_vel,
+      ],
+      -1,
+    )
 
   def step(self, mode_ids: torch.Tensor) -> int:
     """Call once per control step. Returns the number of robots that triggered now."""
@@ -406,9 +559,12 @@ class HandoverRecorder:
     d = self.robot.data
     tilt, rate = tilt_and_rate_torch(d.projected_gravity_b, d.root_link_ang_vel_b)
     c = self.cfg
-    trig = ((tilt + rate.clamp(min=0) * c.lookahead_s >= self._limit[mode_ids])
-            | (tilt >= math.radians(c.hard_deg)) | (tilt >= math.radians(c.fallen_deg))
-            | (d.root_link_pos_w[:, 2] - self.env.scene.env_origins[:, 2] < c.fallen_height_m))
+    trig = (
+      (tilt + rate.clamp(min=0) * c.lookahead_s >= self._limit[mode_ids])
+      | (tilt >= math.radians(c.hard_deg))
+      | (tilt >= math.radians(c.fallen_deg))
+      | (d.root_link_pos_w[:, 2] - self.env.scene.env_origins[:, 2] < c.fallen_height_m)
+    )
     new = trig & ~self._done
     if bool(new.any()):
       m = self._bank_mode[mode_ids][new]
@@ -430,8 +586,12 @@ class HandoverRecorder:
     bank = {
       "mode": torch.cat(self._modes, 0).cpu().numpy().astype(np.int8),
       "difficulty": np.full(len(rows), 0.5, np.float32),
-      "root_z": rows[:, 0], "root_quat": rows[:, 1:5], "root_lin_vel": rows[:, 5:8],
-      "root_ang_vel": rows[:, 8:11], "joint_pos": rows[:, 11:11 + nj], "joint_vel": rows[:, 11 + nj:11 + 2 * nj],
+      "root_z": rows[:, 0],
+      "root_quat": rows[:, 1:5],
+      "root_lin_vel": rows[:, 5:8],
+      "root_ang_vel": rows[:, 8:11],
+      "joint_pos": rows[:, 11 : 11 + nj],
+      "joint_vel": rows[:, 11 + nj : 11 + 2 * nj],
       "joint_names": np.array(self.robot.joint_names),
     }
     save_bank(path, bank)

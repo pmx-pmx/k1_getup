@@ -78,8 +78,12 @@ def _mirror(t: Target, name: str) -> Target:
 
 
 # Boxes from the K1 mesh / collision geometry bounds (body frames, standing pose ~ zero pose).
-_FOOT = Target("left_foot_link", (-0.06, -0.035, -0.03), (0.11, 0.035, 0.02))  # sole at z = -0.038
-_SHANK = Target("Left_Shank", (-0.03, -0.03, -0.22), (0.035, 0.03, -0.02))  # knee -> ankle
+_FOOT = Target(
+  "left_foot_link", (-0.06, -0.035, -0.03), (0.11, 0.035, 0.02)
+)  # sole at z = -0.038
+_SHANK = Target(
+  "Left_Shank", (-0.03, -0.03, -0.22), (0.035, 0.03, -0.02)
+)  # knee -> ankle
 _THIGH = Target("Left_Hip_Yaw", (-0.04, -0.04, -0.11), (0.04, 0.04, 0.0))
 _UPPER_ARM = Target("Left_Arm_3", (-0.03, 0.01, -0.03), (0.03, 0.12, 0.03))
 _FOREARM = Target("left_hand_link", (-0.02, 0.03, -0.02), (0.02, 0.2, 0.03))
@@ -87,21 +91,50 @@ _FOREARM = Target("left_hand_link", (-0.02, 0.03, -0.02), (0.02, 0.2, 0.03))
 DISTURBANCES: dict[str, DisturbanceType] = {
   "foot": DisturbanceType(
     targets=(_FOOT, _mirror(_FOOT, "right_foot_link")),
-    elevation_deg=(-10.0, 30.0), duration_s=(0.05, 0.15), impulse_scale=0.5),
+    elevation_deg=(-10.0, 30.0),
+    duration_s=(0.05, 0.15),
+    impulse_scale=0.5,
+  ),
   "leg": DisturbanceType(
-    targets=(_SHANK, _mirror(_SHANK, "Right_Shank"), _THIGH, _mirror(_THIGH, "Right_Hip_Yaw")),
-    elevation_deg=(-30.0, 30.0), duration_s=(0.05, 0.3)),
+    targets=(
+      _SHANK,
+      _mirror(_SHANK, "Right_Shank"),
+      _THIGH,
+      _mirror(_THIGH, "Right_Hip_Yaw"),
+    ),
+    elevation_deg=(-30.0, 30.0),
+    duration_s=(0.05, 0.3),
+  ),
   "body": DisturbanceType(
-    targets=(Target("Trunk", (-0.06, -0.09, -0.08), (0.07, 0.09, 0.22)),),  # hip -> shoulders
-    elevation_deg=(-60.0, 30.0), duration_s=(0.05, 0.4)),
+    targets=(
+      Target("Trunk", (-0.06, -0.09, -0.08), (0.07, 0.09, 0.22)),
+    ),  # hip -> shoulders
+    elevation_deg=(-60.0, 30.0),
+    duration_s=(0.05, 0.4),
+  ),
   "arm": DisturbanceType(
-    targets=(_UPPER_ARM, _mirror(_UPPER_ARM, "Right_Arm_3"), _FOREARM, _mirror(_FOREARM, "right_hand_link")),
-    elevation_deg=(-60.0, 30.0), duration_s=(0.05, 0.3)),
+    targets=(
+      _UPPER_ARM,
+      _mirror(_UPPER_ARM, "Right_Arm_3"),
+      _FOREARM,
+      _mirror(_FOREARM, "right_hand_link"),
+    ),
+    elevation_deg=(-60.0, 30.0),
+    duration_s=(0.05, 0.3),
+  ),
   "head": DisturbanceType(
     targets=(Target("Head_2", (-0.05, -0.06, 0.0), (0.05, 0.06, 0.14)),),
-    elevation_deg=(-60.0, 30.0), duration_s=(0.05, 0.3)),
+    elevation_deg=(-60.0, 30.0),
+    duration_s=(0.05, 0.3),
+  ),
 }
-DEFAULT_TYPE_WEIGHTS: dict[str, float] = {"foot": 0.3, "leg": 0.2, "body": 0.3, "arm": 0.1, "head": 0.1}
+DEFAULT_TYPE_WEIGHTS: dict[str, float] = {
+  "foot": 0.3,
+  "leg": 0.2,
+  "body": 0.3,
+  "arm": 0.1,
+  "head": 0.1,
+}
 MAX_FORCE_N = 400.0
 
 
@@ -110,13 +143,20 @@ def yaw_of(quat_wxyz: torch.Tensor) -> torch.Tensor:
   return torch.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z))
 
 
-def robot_state(robot, desired_height: float) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+def robot_state(
+  robot, desired_height: float
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
   """(standing, fallen, calm) booleans, shared by training statistics and push_test.py."""
   upright = -robot.data.projected_gravity_b[:, 2]
-  standing = (_is_upright(robot, 0.05) * _is_at_desired_height(robot, desired_height, 0.02)).bool()
+  standing = (
+    _is_upright(robot, 0.05) * _is_at_desired_height(robot, desired_height, 0.02)
+  ).bool()
   fallen = (robot.data.root_link_pos_w[:, 2] < FALL_HEIGHT) | (upright < FALL_UPRIGHT)
-  calm = (standing & (robot.data.root_link_ang_vel_b.norm(dim=-1) < CALM_OMEGA)
-          & (robot.data.root_link_lin_vel_w[:, :2].norm(dim=-1) < CALM_SPEED))
+  calm = (
+    standing
+    & (robot.data.root_link_ang_vel_b.norm(dim=-1) < CALM_OMEGA)
+    & (robot.data.root_link_lin_vel_w[:, :2].norm(dim=-1) < CALM_SPEED)
+  )
   return standing, fallen, calm
 
 
@@ -128,13 +168,17 @@ class DisturbanceSampler:
   """Draws disturbances (body, contact point, force, duration) on the GPU; shared by training
   (push_robot) and evaluation (push_test.py) so both see the same distribution."""
 
-  def __init__(self, env: ManagerBasedRlEnv, robot, types, weights=None, max_force_n=MAX_FORCE_N):
+  def __init__(
+    self, env: ManagerBasedRlEnv, robot, types, weights=None, max_force_n=MAX_FORCE_N
+  ):
     self.robot, self.dev, self.dt = robot, env.device, env.step_dt
     self.mass = robot_mass(env, robot)
     self.max_force_n = float(max_force_n)
     self.types = list(types)
     weights = weights or DEFAULT_TYPE_WEIGHTS
-    self.weights = torch.tensor([float(weights[t]) for t in self.types], device=self.dev)
+    self.weights = torch.tensor(
+      [float(weights[t]) for t in self.types], device=self.dev
+    )
     bodies, lo, hi, start, count, el, dur, scale = [], [], [], [], [], [], [], []
     for t in self.types:
       spec = DISTURBANCES[t]
@@ -157,15 +201,21 @@ class DisturbanceSampler:
     self.type_dur = torch.tensor(dur, dtype=torch.float32, device=self.dev)
     self.type_scale = torch.tensor(scale, dtype=torch.float32, device=self.dev)
 
-  def sample(self, ids, size, type_idx=None, rel_az=None, elevation_deg=None, duration_s=None) -> dict:
+  def sample(
+    self, ids, size, type_idx=None, rel_az=None, elevation_deg=None, duration_s=None
+  ) -> dict:
     """ids: env indices (k,); size: (k,) m/s. Optional overrides: type_idx (k,), rel_az (k,)
     rad relative to robot heading, elevation_deg (+- range for all types), duration_s (fixed)."""
     k, dev = len(ids), self.dev
     if type_idx is None:
       type_idx = torch.multinomial(self.weights, k, replacement=True)
     pick = (torch.rand(k, device=dev) * self.type_count[type_idx]).long()
-    target = self.type_start[type_idx] + torch.minimum(pick, self.type_count[type_idx] - 1)
-    local = self.target_lo[target] + torch.rand(k, 3, device=dev) * (self.target_hi[target] - self.target_lo[target])
+    target = self.type_start[type_idx] + torch.minimum(
+      pick, self.type_count[type_idx] - 1
+    )
+    local = self.target_lo[target] + torch.rand(k, 3, device=dev) * (
+      self.target_hi[target] - self.target_lo[target]
+    )
     if rel_az is None:
       rel_az = (torch.rand(k, device=dev) * 2 - 1) * math.pi
     if elevation_deg is None:
@@ -174,21 +224,39 @@ class DisturbanceSampler:
       el_lo = torch.full((k,), -math.radians(elevation_deg), device=dev)
       el_hi = -el_lo
     # uniform on the sphere between el_lo and el_hi
-    s = torch.sin(el_lo) + torch.rand(k, device=dev) * (torch.sin(el_hi) - torch.sin(el_lo))
+    s = torch.sin(el_lo) + torch.rand(k, device=dev) * (
+      torch.sin(el_hi) - torch.sin(el_lo)
+    )
     el = torch.asin(s.clamp(-1, 1))
     az = yaw_of(self.robot.data.root_link_quat_w[ids]) + rel_az
-    direction = torch.stack([torch.cos(el) * torch.cos(az), torch.cos(el) * torch.sin(az), torch.sin(el)], dim=-1)
+    direction = torch.stack(
+      [torch.cos(el) * torch.cos(az), torch.cos(el) * torch.sin(az), torch.sin(el)],
+      dim=-1,
+    )
     impulse = self.mass * size * self.type_scale[type_idx]
     if duration_s is None:
-      d = self.type_dur[type_idx, 0] + torch.rand(k, device=dev) * (self.type_dur[type_idx, 1] - self.type_dur[type_idx, 0])
+      d = self.type_dur[type_idx, 0] + torch.rand(k, device=dev) * (
+        self.type_dur[type_idx, 1] - self.type_dur[type_idx, 0]
+      )
     else:
       d = torch.full((k,), float(duration_s), device=dev)
     steps = torch.round(d / self.dt).long().clamp(min=1)
-    steps = torch.maximum(steps, torch.ceil(impulse / (self.max_force_n * self.dt)).long())  # force cap
+    steps = torch.maximum(
+      steps, torch.ceil(impulse / (self.max_force_n * self.dt)).long()
+    )  # force cap
     force = (impulse / (steps.float() * self.dt))[:, None] * direction
-    return {"type": type_idx, "target": target, "body": self.target_body[target], "local": local,
-            "rel_az": rel_az, "elevation": el, "direction": direction, "impulse": impulse,
-            "steps": steps, "force": force}
+    return {
+      "type": type_idx,
+      "target": target,
+      "body": self.target_body[target],
+      "local": local,
+      "rel_az": rel_az,
+      "elevation": el,
+      "direction": direction,
+      "impulse": impulse,
+      "steps": steps,
+      "force": force,
+    }
 
   def wrench(self, ids, body, local, force) -> tuple[torch.Tensor, torch.Tensor]:
     """Full (num_envs, num_bodies, 3) force/torque arrays with the given forces at the given
@@ -199,14 +267,18 @@ class DisturbanceSampler:
     torques = torch.zeros(n, nb, 3, device=self.dev)
     if len(ids) > 0:
       com = robot.data.body_com_pos_w[ids, body]
-      point = robot.data.body_link_pos_w[ids, body] + quat_apply(robot.data.body_link_quat_w[ids, body], local)
+      point = robot.data.body_link_pos_w[ids, body] + quat_apply(
+        robot.data.body_link_quat_w[ids, body], local
+      )
       forces[ids, body] = force
       torques[ids, body] = torch.cross(point - com, force, dim=-1)
     return forces, torques
 
   def point_w(self, i: int, body: int, local: torch.Tensor) -> torch.Tensor:
     robot = self.robot
-    return robot.data.body_link_pos_w[i, body] + quat_apply(robot.data.body_link_quat_w[i, body], local)
+    return robot.data.body_link_pos_w[i, body] + quat_apply(
+      robot.data.body_link_quat_w[i, body], local
+    )
 
 
 class push_robot:
@@ -228,8 +300,15 @@ class push_robot:
                       these (recovery task: "drop", "stand"); None = every episode
   """
 
-  _KEYS = ("push_rate", "push_fell", "push_recovered", "push_recover_within_1s",
-           "push_recover_within_2s", "push_getup_within_1s", "push_getup_within_2_5s")
+  _KEYS = (
+    "push_rate",
+    "push_fell",
+    "push_recovered",
+    "push_recover_within_1s",
+    "push_recover_within_2s",
+    "push_getup_within_1s",
+    "push_getup_within_2_5s",
+  )
 
   def __init__(self, cfg: EventTermCfg, env: ManagerBasedRlEnv):
     self._cfg = cfg
@@ -238,7 +317,9 @@ class push_robot:
     self._robot = env.scene[asset_cfg.name]
     self._n, self._dev, self._dt = env.num_envs, env.device, env.step_dt
     p = cfg.params
-    self._sampler = DisturbanceSampler(env, self._robot, p["types"], p["type_weights"], p["max_force_n"])
+    self._sampler = DisturbanceSampler(
+      env, self._robot, p["types"], p["type_weights"], p["max_force_n"]
+    )
 
     n, dev = self._n, self._dev
     self._will_push = torch.zeros(n, dtype=torch.bool, device=dev)
@@ -263,7 +344,9 @@ class push_robot:
 
   def reset(self, env_ids: torch.Tensor | slice | None = None) -> None:
     if env_ids is None or isinstance(env_ids, slice):
-      ids = torch.arange(self._n, device=self._dev)[slice(None) if env_ids is None else env_ids]
+      ids = torch.arange(self._n, device=self._dev)[
+        slice(None) if env_ids is None else env_ids
+      ]
     else:
       ids = env_ids.long()
     if len(ids) == 0:
@@ -278,16 +361,22 @@ class push_robot:
 
     p = self._cfg.params
     k = len(ids)
-    self._will_push[ids] = torch.rand(k, device=self._dev) < float(p["push_probability"])
+    self._will_push[ids] = torch.rand(k, device=self._dev) < float(
+      p["push_probability"]
+    )
     allowed = p.get("allowed_start_types")
     start = (getattr(self._env, "extras", None) or {}).get("start_type")
-    if allowed is not None and start is not None:  # extras already hold the NEW episode's type
+    if (
+      allowed is not None and start is not None
+    ):  # extras already hold the NEW episode's type
       from mjlab_playground.getup.config.k1.recovery import START_TYPES
 
       ok = torch.tensor([START_TYPES.index(t) for t in allowed], device=self._dev)
       self._will_push[ids] &= torch.isin(start[ids], ok)
     lo, hi = p["earliest_s"]
-    self._earliest[ids] = ((torch.rand(k, device=self._dev) * (hi - lo) + lo) / self._dt).long()
+    self._earliest[ids] = (
+      (torch.rand(k, device=self._dev) * (hi - lo) + lo) / self._dt
+    ).long()
     self._stand_run[ids] = 0
     self._push_step[ids] = -1
     self._remaining[ids] = 0
@@ -317,13 +406,21 @@ class push_robot:
         ok = rs[stay] >= 0
         t = (rs[stay] - ps[stay]).float() * dt
         self._last["Episode_Metrics/push_recovered"] = ok.float().mean()
-        self._last["Episode_Metrics/push_recover_within_1s"] = (ok & (t <= 1.0)).float().mean()
-        self._last["Episode_Metrics/push_recover_within_2s"] = (ok & (t <= 2.0)).float().mean()
+        self._last["Episode_Metrics/push_recover_within_1s"] = (
+          (ok & (t <= 1.0)).float().mean()
+        )
+        self._last["Episode_Metrics/push_recover_within_2s"] = (
+          (ok & (t <= 2.0)).float().mean()
+        )
       if bool(fell.any()):
         ok = gs[fell] >= 0
         t = (gs[fell] - fs[fell]).float() * dt
-        self._last["Episode_Metrics/push_getup_within_1s"] = (ok & (t <= 1.0)).float().mean()
-        self._last["Episode_Metrics/push_getup_within_2_5s"] = (ok & (t <= 2.5)).float().mean()
+        self._last["Episode_Metrics/push_getup_within_1s"] = (
+          (ok & (t <= 1.0)).float().mean()
+        )
+        self._last["Episode_Metrics/push_getup_within_2_5s"] = (
+          (ok & (t <= 2.5)).float().mean()
+        )
     log.update(self._last)
 
   # --- every env step ---
@@ -345,17 +442,32 @@ class push_robot:
     asset_cfg: SceneEntityCfg | None = None,
     allowed_start_types: tuple[str, ...] | None = None,
   ) -> None:
-    del env_ids, push_probability, types, type_weights, max_force_n, earliest_s, asset_cfg  # see __init__/reset
+    del (
+      env_ids,
+      push_probability,
+      types,
+      type_weights,
+      max_force_n,
+      earliest_s,
+      asset_cfg,
+    )  # see __init__/reset
     del allowed_start_types
     robot, dt = self._robot, self._dt
     ep = env.episode_length_buf.long()
     standing, fallen, calm = robot_state(robot, desired_height)
-    self._stand_run = torch.where(standing, self._stand_run + 1, torch.zeros_like(self._stand_run))
+    self._stand_run = torch.where(
+      standing, self._stand_run + 1, torch.zeros_like(self._stand_run)
+    )
 
     # Start new pushes.
     latest = int(env.max_episode_length) - int(round(min_time_left_s / dt))
-    trigger = (self._will_push & (self._push_step < 0) & (ep >= self._earliest) & (ep <= latest)
-               & (self._stand_run >= max(1, int(round(stable_s / dt)))))
+    trigger = (
+      self._will_push
+      & (self._push_step < 0)
+      & (ep >= self._earliest)
+      & (ep <= latest)
+      & (self._stand_run >= max(1, int(round(stable_s / dt))))
+    )
     if bool(trigger.any()):
       ids = trigger.nonzero().squeeze(-1)
       lo, hi = size_range
@@ -377,7 +489,9 @@ class push_robot:
     active = self._remaining > 0
     if bool(active.any()) or self._wrench_on:
       a = active.nonzero().squeeze(-1)
-      forces, torques = self._sampler.wrench(a, self._body[a], self._local[a], self._force[a])
+      forces, torques = self._sampler.wrench(
+        a, self._body[a], self._local[a], self._force[a]
+      )
       robot.write_external_wrench_to_sim(forces, torques)
       self._wrench_on = bool(active.any())
       self._remaining = (self._remaining - 1).clamp(min=0)
@@ -390,7 +504,9 @@ class push_robot:
     new_up = has_fallen & standing & (self._getup_step < 0) & (ep > self._fall_step)
     self._getup_step[new_up] = ep[new_up]
     calm_ok = after & calm & ~has_fallen & (self._remaining == 0)
-    self._calm_run = torch.where(calm_ok, self._calm_run + 1, torch.zeros_like(self._calm_run))
+    self._calm_run = torch.where(
+      calm_ok, self._calm_run + 1, torch.zeros_like(self._calm_run)
+    )
     hold = int(round(CALM_HOLD_S / dt))
     new_rec = (self._calm_run >= hold) & (self._recover_step < 0)
     self._recover_step[new_rec] = ep[new_rec] - hold + 1
@@ -401,8 +517,12 @@ class push_robot:
       if int(self._remaining[i]) <= 0:
         continue
       start = self._sampler.point_w(i, int(self._body[i]), self._local[i]).cpu().numpy()
-      visualizer.add_arrow(start=start, end=start + self._force[i].cpu().numpy() * 0.004,
-                           color=(0.9, 0.2, 0.8, 0.9), width=0.015)
+      visualizer.add_arrow(
+        start=start,
+        end=start + self._force[i].cpu().numpy() * 0.004,
+        color=(0.9, 0.2, 0.8, 0.9),
+        width=0.015,
+      )
 
 
 class event_param_curriculum:
@@ -416,13 +536,17 @@ class event_param_curriculum:
     self._term_cfg = env.event_manager.get_term_cfg(cfg.params["event_name"])
     self._stages = cfg.params["stages"]
     for i in range(1, len(self._stages)):
-      assert self._stages[i]["step"] >= self._stages[i - 1]["step"], "stages must be in step order"
+      assert self._stages[i]["step"] >= self._stages[i - 1]["step"], (
+        "stages must be in step order"
+      )
     for stage in self._stages:
       unknown = stage["params"].keys() - self._term_cfg.params.keys()
       assert not unknown, f"unknown event params {unknown}"
     self._keys = sorted({key for stage in self._stages for key in stage["params"]})
 
-  def __call__(self, env: ManagerBasedRlEnv, env_ids, event_name: str, stages: list) -> dict:
+  def __call__(
+    self, env: ManagerBasedRlEnv, env_ids, event_name: str, stages: list
+  ) -> dict:
     del env_ids, event_name, stages
     for stage in self._stages:
       if env.common_step_counter >= stage["step"]:
