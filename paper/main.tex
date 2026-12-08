@@ -1,0 +1,434 @@
+% First draft. Every number marked \tbd{} is a placeholder to be filled from experiments that
+% have NOT been run yet; numbers without \tbd come from the existing training log (model_4998).
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{hyperref}
+\usepackage{cite}
+
+\newcommand{\tbd}[1]{\textcolor{red}{#1}}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\figbox}[2]{\fbox{\parbox[c][#1][c]{0.95\linewidth}{\centering\small\textcolor{gray}{#2}}}}
+
+\begin{document}
+
+\title{Fall Where You Play: Replaying Self-Generated Falls for\\
+Fast, Handoff-Ready Humanoid Fall Recovery in Robot Soccer}
+
+\author{\IEEEauthorblockN{\todo{Authors}}
+\IEEEauthorblockA{\todo{Affiliation}}}
+
+\maketitle
+
+\begin{abstract}
+A soccer-playing humanoid falls many times per match, and every second spent on the ground is a
+second its team plays short-handed. Learned getup controllers are typically trained from robots
+dropped in random configurations and judged by whether the trunk reaches standing height. Both
+choices mismatch the match: real falls are produced by walking, kicking and collisions, under the
+robot's own protective reactions, and a getup is only complete when the locomotion or kicking
+controller can take over. We present a fall-recovery learning framework for the Booster K1 that
+closes both gaps. (i)~\emph{Fall-State Replay} harvests, on the GPU, the fallen states that occur
+during training---at impact and at rest---and replays them as episode starts, sampled by a
+failure-prioritized rank scheme so that unsolved falls recur until they are solved. (ii)~A
+\emph{handoff-ready} objective rewards ending in the nominal stance with flat, loaded feet and the
+nominal leg posture, and introduces time-to-ready (TTR) as the evaluation metric. (iii)~A
+\emph{heading-conditioned} policy rises facing a commanded direction (e.g., the ball), enabled by a
+heading definition that stays continuous while lying. Training additionally includes soccer-field
+conditions (ball, nearby obstacles, shoves while getting up, soft turf) and left--right mirror
+augmentation. \tbd{On a stratified benchmark of 11 fall scenarios under 8 field conditions, the
+method reduces median time-to-ready by X\% and raises success by Y points over a strong unified
+recovery baseline; on hardware, ...}
+\end{abstract}
+
+\section{Introduction}
+
+Falls are routine in humanoid robot soccer. The quality of fall recovery therefore enters the match
+result directly: what matters is not whether a robot can stand up eventually, but how quickly it is
+back in play---standing in a posture from which it can walk to the ball and kick.
+
+Reinforcement learning (RL) with massively parallel simulation~\cite{rudin2022minutes,mjlab,zakka2025playground}
+has made fast learned getup controllers practical, including for small soccer
+humanoids~\cite{gaspard2024frasa,bhuman_ml} and for full-size humanoids across diverse
+postures~\cite{huang2025host}. These works share a training recipe: start the robot in a random
+orientation with random joint angles, let it settle, and reward reaching an upright standing height.
+We identify three limitations of this recipe for match play.
+
+\textbf{Start-state mismatch.} Uniformly random joint angles produce physically valid but
+unrealistic lying states. A real fall happens while walking, kicking or being shoved; the limbs are
+where the robot's own reaction put them, and the robot often has not come to rest when recovery
+begins. In our own pipeline, a policy that stands up from 100\% of random drops still falls in
+22--33\% of the episodes that start from walking, running or kicking handover states, and fails to
+rise within 1\,s in 62\% of drops (Sec.~\ref{sec:baseline}).
+
+\textbf{``Standing'' is not ``ready''.} Success is usually declared once the trunk is upright at
+standing height. A robot can satisfy this with staggered or twisted feet, a foot on its edge, or
+bent knees. The next controller then begins with a corrective step or a stumble.
+
+\textbf{Task-agnostic orientation.} The robot rises facing an arbitrary direction and must then turn
+toward the ball, although the direction of rising could have been chosen while still on the ground.
+
+\textbf{Contributions.}
+\begin{enumerate}
+\item \emph{Fall-State Replay (FSR)}: an online, GPU-resident buffer of self-generated fallen states,
+captured at impact and at rest from every fall that happens during training, replayed as episode
+starts with failure-prioritized rank sampling. The start distribution thus tracks the fall
+distribution the current policy actually produces.
+\item \emph{Handoff-ready recovery}: an explicit readiness predicate (stance, foot flatness and load,
+leg posture, stillness) used as reward and as metric (time-to-ready, TTR), and the matching
+handback rule for deployment.
+\item \emph{Heading-conditioned getup}: a policy input and reward for rising toward a commanded
+heading, with a lying-robust heading definition that is continuous through the whole getup.
+\item A stratified \emph{benchmark} of fall scenarios $\times$ soccer-field conditions, an ablation
+of every component, and an open-source implementation in mjlab, including a function-preserving
+network-widening procedure that warm-starts the new inputs from an existing policy.
+\end{enumerate}
+
+\section{Related Work}
+
+\textbf{Learned getup and fall recovery.} Learned getup controllers have been obtained in simulated
+characters~\cite{tao2022getup}, for humanoids with whole-body skills~\cite{yang2018whole}, for small
+soccer humanoids~\cite{gaspard2024frasa}, and for full-size humanoids from diverse
+postures~\cite{huang2025host}. Soccer agents trained end-to-end include getup as a
+sub-skill~\cite{haarnoja2024soccer}. B-Human's K1 fast getup~\cite{bhuman_ml} is the direct
+predecessor of our action and gain design. Safe falling has been learned to reduce
+impact~\cite{kumar2017safefall}. To our knowledge, prior getup work trains from synthetic lying
+states and evaluates time to an upright posture; we instead train from self-generated falls and
+evaluate readiness for the next controller. \todo{verify claim against the latest work before submission}
+
+\textbf{Start-state curricula and prioritized replay.} Reverse curricula choose start states near
+success~\cite{florensa2017reverse}; Prioritized Level Replay revisits training levels with high
+learning potential~\cite{jiang2021plr}; prioritized experience replay reweights
+transitions~\cite{schaul2016per}. FSR applies rank-based prioritization to \emph{physical start
+states that the policy itself generated}, which makes the buffer both realistic and on-policy.
+
+\textbf{Sim-to-real for legged robots.} We rely on domain randomization~\cite{tobin2017dr},
+asymmetric actor--critic with privileged critic inputs~\cite{pinto2018asymmetric,lee2020terrain} and
+mirror-symmetry augmentation~\cite{mittal2024symmetry}.
+
+\section{Problem Setup}
+
+\textbf{Robot and simulation.} The Booster K1 (19.7\,kg, 22 actuated joints, standing trunk height
+0.544\,m) is simulated in MuJoCo Warp~\cite{todorov2012mujoco} through mjlab~\cite{mjlab} with a
+5\,ms time step and a 50\,Hz policy. Joints are position-controlled with the low PD gain set used by
+B-Human's fast getup~\cite{bhuman_ml} (hips/knees 50/4, ankles 25/2, arms 10/1, head 10/1.2 in
+Nm/rad and Nm\,s/rad) and its torque limits; a random command delay of 0--20\,ms is applied.
+
+\textbf{Observation and action.} The actor observes the IMU angular velocity (3), the projected
+gravity (3), joint positions relative to the standing pose (22), joint velocities scaled by 0.1
+(22), the previous action (22) and the heading command (3; Sec.~\ref{sec:heading}), 75 inputs in
+total. The action $a\in[-3,3]^{22}$ is added to the measured joint positions to form the PD target,
+$q^{\mathrm{des}} = q + a$. The critic additionally observes the base linear velocity and the
+heights above ground of trunk, head, hands and feet (84 inputs).
+
+\textbf{Role in the match.} A fall detector monitors tilt and tilt rate during play; when it fires,
+the recovery policy takes over from the walking / running / kicking controller. The policy either
+regains balance or falls and gets up, and control returns once the robot is handoff-ready
+(Sec.~\ref{sec:handoff}).
+
+\textbf{States.} \emph{Fallen}: trunk height $<0.30$\,m or tilt $>60^\circ$. \emph{Standing}:
+$\lVert g_b - (0,0,-1)\rVert^2<0.05$ (tilt $\lesssim 12.8^\circ$) and trunk height within 2\,cm of
+0.540\,m. \emph{Calm}: $\lVert\omega\rVert<1$\,rad/s and $\lVert v_{xy}\rVert<0.3$\,m/s.
+
+\section{Method}
+
+\begin{figure}[t]
+\centering
+\figbox{4.2cm}{Fig.~1: overview. Training envs (drop, stand+push, walk/run/kick/fall handover, replay)
+$\rightarrow$ falls detected $\rightarrow$ impact / rest snapshots into the GPU fall-state bank
+$\rightarrow$ rank-prioritized sampling $\rightarrow$ replay starts; episode outcomes update slot scores.
+Right: deployment with fall detector, recovery policy, handoff-ready handback.}
+\caption{Overview of the training framework. \todo{draw}}
+\label{fig:overview}
+\end{figure}
+
+\subsection{Episode starts}
+Each episode draws a start type: \emph{drop} (random orientation and joint angles, 0.6\,m, 1\,s
+settle with the policy off; 15\%), \emph{stand} (possibly shoved later; 10\%), procedural detector
+handover states while walking, running or kicking and while already falling (37\% in total),
+handover states recorded from the team's own controllers (10\%, when available), and
+\emph{replay} (25\%). Handover and replay episodes are controlled by the policy from the first step.
+
+\subsection{Fall-State Replay}
+\label{sec:fsr}
+\textbf{Harvesting.} During training every environment is monitored for the transition from not
+fallen to fallen. Two snapshots of each fall are written into a ring buffer $\mathcal{B}$ of
+capacity $C$ ($C=16384$), each with probability $p_{\mathrm{keep}}=0.5$: the \emph{impact} state at
+the detection step, and the \emph{rest} state once the robot has lain still ($\lVert\omega\rVert<1.5$\,rad/s,
+$\lVert v\rVert<0.4$\,m/s) for 0.3\,s. A snapshot contains root height, root orientation and
+velocities with the heading removed, and all joint positions and velocities. Falls of drop
+episodes are excluded, because their limb configurations are synthetic. Falls of all other
+episodes, including falls during a getup and falls of replayed episodes, are included.
+
+\textbf{Replay.} A replay start draws a slot, applies a random heading and writes the state. Each
+slot $i$ carries a score $s_i\in[0,1]$ that measures how badly the policy did the last time it
+started there:
+\begin{equation}
+\tilde s_i=\begin{cases}1 & \text{did not stand up}\\
+\min\!\left(1,\; T_i^{\mathrm{stand}}/T_{\mathrm{ref}}\right) & \text{otherwise,}\end{cases}
+\end{equation}
+updated as $s_i \leftarrow \tfrac12 s_i + \tfrac12\tilde s_i$
+, with $T_{\mathrm{ref}}=2.5$\,s. New slots enter with $s_i=1$. Following~\cite{jiang2021plr}, slots are
+sampled from a mixture of a rank priority and a staleness term,
+\begin{equation}
+P(i)=(1-\rho)\,\frac{h(\mathrm{rank}_i)}{\sum_j h(\mathrm{rank}_j)}+\rho\,\frac{c-c_i}{\sum_j (c-c_j)},
+\end{equation}
+with $h(r)=r^{-1/\beta}$,
+ranks sorting the scores in descending order, $c$ is the sampling clock, $c_i$ the last time slot $i$
+was drawn, $\beta=0.3$ and $\rho=0.2$. Replay is enabled once $|\mathcal{B}|\geq 2048$.
+Algorithm~\ref{alg:fsr} summarizes the procedure. Everything runs on the GPU inside the vectorized
+environment step; there is no host round trip.
+
+\begin{algorithm}[t]
+\caption{Fall-State Replay (per environment step, vectorized)}
+\label{alg:fsr}
+\begin{algorithmic}[1]
+\For{each env $e$ with a new fall (not drop)}
+  \State with prob.\ $p_{\mathrm{keep}}$: $\mathcal{B}\gets\mathcal{B}\cup\{\textsc{Snapshot}(e)\}$, score 1 \Comment{impact}
+\EndFor
+\For{each env $e$ fallen and still for 0.3\,s since its last fall}
+  \State with prob.\ $p_{\mathrm{keep}}$: $\mathcal{B}\gets\mathcal{B}\cup\{\textsc{Snapshot}(e)\}$, score 1 \Comment{rest}
+\EndFor
+\For{each env $e$ that is reset}
+  \If{$e$ started from slot $i$} update $s_i$ with Eq.~(1) \EndIf
+  \If{start type of new episode is replay} draw $i\sim P$, write state with random heading \EndIf
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Why it helps.} The buffer contains exactly the configurations that the current policy
+produces when it falls under match-like disturbances, including its protective arm and knee
+reactions and states that are still in motion. As the policy changes, so does the buffer. The
+prioritization concentrates training on the states that are still slow or unsolved, while the
+staleness term keeps easy states from being forgotten.
+
+\subsection{Handoff-ready recovery}
+\label{sec:handoff}
+Let $p_L,p_R$ be the foot positions expressed in the robot heading frame (Sec.~\ref{sec:heading}),
+$\Delta=p_L-p_R$, $w_0=0.1924$\,m the nominal foot width from forward kinematics of the standing pose,
+$\psi_{\mathrm{foot}}$ the largest foot yaw relative to the trunk heading, $c_{\mathrm{foot}}$ the smallest
+cosine between a foot's vertical axis and the world vertical, and $\ell$ the larger height of the two
+foot frames above their nominal height. The robot is \emph{handoff-ready} if
+\begin{multline}
+\mathcal{R}=\text{standing}\wedge\text{calm}\wedge \mathrm{RMS}(q_{\mathrm{leg}}-q^0_{\mathrm{leg}})<0.12\\
+\wedge |\Delta_y-w_0|<0.03 \wedge |\Delta_x|<0.04 \wedge \psi_{\mathrm{foot}}<0.15\\
+\wedge c_{\mathrm{foot}}>\cos 10^\circ \wedge \ell<0.015
+\end{multline}
+(units m and rad). We add four reward terms on top of the getup rewards:
+\begin{align}
+r_{\mathrm{stance}}&=\mathbf{1}_{\text{stand}}\,e^{-(\frac{\Delta_y-w_0}{0.04})^2-(\frac{\Delta_x}{0.05})^2-(\frac{\psi_{\mathrm{foot}}}{0.2})^2}\\
+r_{\mathrm{flat}}&=\mathbf{1}_{\text{stand}}\,e^{-(1-c_{\mathrm{foot}})/0.02}\,e^{-(\max(\ell,0)/0.02)^2}\\
+r_{\mathrm{ready}}&=\mathbf{1}_{\mathcal{R}},\qquad r_{\mathrm{rise}}=e^{-t_{\mathrm{rise}}/\tau}
+\end{align}
+where $r_{\mathrm{rise}}$ is paid once, at the first standing step after a fall, with $\tau=1$\,s and $t_{\mathrm{rise}}$ the time since the fall was detected (for drops: since the
+policy became active). Because the stance error is Cartesian, the policy also learns corrective steps
+after standing up. In deployment the switch hands control back after $\mathcal{R}$ has held for
+0.2\,s (with the quantities available on the robot), so training and deployment use the same
+criterion. The evaluation metric \emph{time-to-ready} (TTR) is the time from fall detection to the
+first step at which $\mathcal{R}$ holds.
+
+\subsection{Heading-conditioned getup}
+\label{sec:heading}
+\textbf{Lying-robust heading.} The usual yaw angle is undefined when the trunk's forward axis $x$ is
+vertical, i.e., exactly in the prone and supine postures. With $R$ the trunk rotation, $x_{xy}$ and
+$z_{xy}$ the horizontal projections of its forward and up axes, we define
+\begin{equation}
+h=\operatorname{atan2}\big(b\,x_{xy}+(1-b)\,\sigma z_{xy}\big),
+\end{equation}
+with $b=\mathrm{clip}\big((\lVert x_{xy}\rVert-0.2)/0.3,\,0,\,1\big)$ and $\sigma=-\operatorname{sign}(R_{zx})$.
+Lying on the back ($R_{zx}>0$), $-z_{xy}$ points toward the feet, which is the direction the robot
+faces after sitting up. Lying on the front, $+z_{xy}$ points toward the head, which is the direction it
+faces after pushing up. Both choices continue the yaw of a robot tilting backward or forward, so
+$h$ is continuous from standing to lying. We verify numerically that $h$ equals the true yaw along
+the whole pitch range.
+
+\textbf{Command and reward.} At reset a target heading $h^\star$ is drawn uniformly; with probability
+0.7 it is active. The actor observes $(\cos e,\sin e,\alpha)$ with $e=h^\star-h$ and the active flag
+$\alpha$ (zeros when inactive). The reward $r_{\mathrm{head}}=\alpha\,\mathbf{1}_{\text{stand}}\exp(-(e/0.5)^2)$
+is ramped from 0 to 0.5. On the robot, $h^\star$ is the bearing of the ball from the world model.
+
+\subsection{Soccer-field conditions}
+\textbf{Disturbances while standing.} Shoves on foot, leg, trunk, arm or head follow a contact-based
+model: random contact point on the body, random horizontal direction, a body-type-specific elevation
+range, 0.05--0.4\,s duration, impulse $m\,v\,\kappa$ with $v$ up to 1.5\,m/s and force capped at 400\,N.
+\textbf{Bumps while down}: up to two additional shoves (0.1--0.5\,m/s) while the robot is not standing.
+\textbf{Props}: a free ball (radius 0.09\,m, 0.3\,kg) placed under or next to the robot (probability
+0.5) and a static capsule obstacle representing another robot or a post (0.3).
+\textbf{Turf}: robot--ground contact time constant 0.01--0.03\,s.
+\textbf{Robot randomization}: friction 0.3--1.5, PD gains $\times$0.85--1.15 (kp) / 0.8--1.2 (kd),
+torque limits $\times$0.85--1.05, link mass and inertia (pseudo-inertia, $\pm$5\% in log scale),
+trunk COM $\pm$2.5\,cm, encoder bias $\pm$0.015\,rad, and observation noise.
+
+\subsection{Rewards, symmetry and training}
+\textbf{Base rewards} (weights): uprightness (1), trunk height (1), head height (1), posture when calm
+(1), calm standing (1), a one-time fall penalty for episodes that start up (-100; exempt for starts that
+are already falling past recovery), head/trunk impact above 300\,N (-30 per kN), action rate (-0.1),
+joint velocity (-0.01), positive mechanical power (-1.5$\times10^{-3}$\,W$^{-1}$), joint limits (-1)
+and self-collision (-0.1). \textbf{Handoff} terms: stance (0.5), feet flat (0.3), ready (1),
+rise bonus (10), heading (0$\to$0.5).
+
+\textbf{Mirror symmetry.} The K1 has identical joint axes on both sides. Mirroring through the
+sagittal plane swaps left and right, negates roll and yaw joints, maps vectors $(x,y,z)\mapsto(x,-y,z)$
+and angular velocities $(x,y,z)\mapsto(-x,y,-z)$, and negates $\sin e$. We verify the joint map by
+forward kinematics and use it for PPO data augmentation~\cite{mittal2024symmetry}.
+
+\textbf{Training.} PPO~\cite{schulman2017ppo} with 4096 environments, 24 steps per iteration,
+MLP actor and critic with layers (512, 256, 128) and ELU, adaptive learning rate (target KL 0.01),
+$\gamma=0.99$, $\lambda=0.95$. The curriculum has three stages: getup from drops (iterations
+0--3000, smoothness and power penalties ramped from 600), unified recovery with pushes and handover
+starts (3000--5000), and the full method (5000--8000). Moving into the last stage adds inputs; we
+widen the first layer of actor and critic with zero columns and the critic's normalizer with
+identity statistics (Adam moments are widened in the same way), so the widened networks compute the
+same function as before and training continues without a reset.
+
+\section{Experiments}
+
+\subsection{Baseline diagnosis}
+\label{sec:baseline}
+Table~\ref{tab:diag} reports the training statistics of the unified recovery policy at the end of
+stage two (iteration 4998). They are averages over the episodes that ended in one iteration, so they
+are noisy; they serve to motivate the method, not as final results. Drops are solved (100\%), yet
+only 38\% stand within 1\,s; 22--33\% of walking, running and kicking handovers end in a fall
+(starts that are already falling fall by construction), and hits on the arm or head cause a fall in
+about 60\% of cases.
+
+\begin{table}[t]
+\centering
+\caption{Training statistics of the unified recovery baseline (iteration 4998, one log line).}
+\label{tab:diag}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lr}
+\toprule
+Metric & Value\\
+\midrule
+Drops: stood up / $\leq$1\,s / $\leq$2.5\,s & 1.00 / 0.38 / 0.99\\
+Drops: mean time to stand & 1.11\,s\\
+Handover fell: walk / run / kick & 0.28 / 0.33 / 0.22\\
+Handover fell: falling starts / all & 1.00 / 0.60\\
+Handover, fell: up $\leq$1\,s / $\leq$2.5\,s & 0.87 / 0.99\\
+Pushed, fell: all / body / arm / head & 0.14 / 0.28 / 0.63 / 0.60\\
+Positive power: mean / peak & 82\,W / 593\,W\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Benchmark}
+The benchmark places every robot in one scenario. \emph{Lying}: prone, supine, left and right side,
+sitting, kneeling (posture $\pm$0.3\,rad joint noise, $\pm15^\circ$ orientation jitter, 1\,s at rest
+before the policy acts) and tangled (random drop). \emph{Handover}: walking, running, kicking and
+falling states at maximum difficulty. Each scenario is run under eight conditions: nominal, ball,
+obstacle, bumps, low friction (0.3--0.4), soft turf (0.03--0.04\,s), weak motors (kp and torque
+limit $\times$0.8) and maximum latency (20\,ms). Metrics: success, time to stand (TTS) and TTR
+(median and P90, from fall detection or policy start), fraction ready, heading error at readiness,
+peak positive power and peak head/trunk ground force. We use 4096 robots per condition and 3
+training seeds per method.
+
+\textbf{Methods.} \textbf{Drop}: getup policy trained from drops only (stage one). \textbf{Push}:
+drop + standing pushes. \textbf{Unified}: stage-two recovery policy. \textbf{Ours}: full method.
+Baselines without the heading input are evaluated with the same scenarios (their heading error is
+not reported).
+
+\begin{table*}[t]
+\centering
+\caption{Benchmark, nominal condition: success / median TTS / median TTR (s). \tbd{All values pending.}}
+\label{tab:main}
+\begin{tabular}{lccccccc|cccc}
+\toprule
+ & prone & supine & side L & side R & sitting & kneeling & tangled & walk & run & kick & falling\\
+\midrule
+Drop    & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--}\\
+Push    & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--}\\
+Unified & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--}\\
+Ours    & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--} & \tbd{--}\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\caption{Robustness across field conditions (all scenarios pooled): success / median TTR. \tbd{Pending.}}
+\label{tab:cond}
+\begin{tabular}{lcc}
+\toprule
+Condition & Unified & Ours\\
+\midrule
+nominal & \tbd{--} & \tbd{--}\\
+ball & \tbd{--} & \tbd{--}\\
+obstacle & \tbd{--} & \tbd{--}\\
+bumps & \tbd{--} & \tbd{--}\\
+low friction & \tbd{--} & \tbd{--}\\
+soft turf & \tbd{--} & \tbd{--}\\
+weak motors & \tbd{--} & \tbd{--}\\
+latency 20\,ms & \tbd{--} & \tbd{--}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Ablations}
+Each component is removed in turn, with the same seeds and iteration budget (Table~\ref{tab:abl}).
+\todo{Expected effects to check: without replay, the lying scenarios that differ most from drops
+(sitting, kneeling, handover-induced falls) slow down; without the handoff terms TTS is similar but
+TTR and the ready fraction degrade; without the heading input the heading error at readiness is
+uniform; without clutter the ball/obstacle/bump conditions degrade; without symmetry left/right
+asymmetry appears (side L vs.\ side R).}
+
+\begin{table}[t]
+\centering
+\caption{Ablations (pooled over scenarios and conditions). \tbd{Pending.}}
+\label{tab:abl}
+\begin{tabular}{lccc}
+\toprule
+Variant & Success & TTR med / P90 (s) & L/R gap\\
+\midrule
+Ours (full) & \tbd{--} & \tbd{--} & \tbd{--}\\
+-- replay & \tbd{--} & \tbd{--} & \tbd{--}\\
+-- handoff terms & \tbd{--} & \tbd{--} & \tbd{--}\\
+-- heading & \tbd{--} & \tbd{--} & \tbd{--}\\
+-- clutter & \tbd{--} & \tbd{--} & \tbd{--}\\
+-- wider DR & \tbd{--} & \tbd{--} & \tbd{--}\\
+-- privileged critic & \tbd{--} & \tbd{--} & \tbd{--}\\
+-- mirror augmentation & \tbd{--} & \tbd{--} & \tbd{--}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Analysis of the fall-state buffer}
+\begin{figure}[t]
+\centering
+\figbox{3.4cm}{Fig.~2: (a) mean slot score and buffer composition (impact / rest; source start type)
+over iterations; (b) 2-D embedding of start states: drops vs.\ replayed falls vs.\ real-robot falls.}
+\caption{Fall-state buffer during training. \todo{plot from Episode\_Metrics/replay\_*}}
+\label{fig:buffer}
+\end{figure}
+\todo{Report: buffer fill time, score decay, share of each source; distance between drop, replay and
+real-robot fall distributions (e.g., maximum mean discrepancy on trunk orientation and joint angles).}
+
+\subsection{Sim-to-sim and hardware}
+\todo{Sim-to-sim: replay the policy in Isaac Sim/PhysX with the same assets (harness in
+\texttt{sim2sim/isaaclab}). Hardware: at least 20 trials per posture (prone, supine, sides,
+sitting/kneeling), TTS, TTR, success, stumbles within 2\,s after handback; match-like test: time from a
+manual push-over to the next ball touch, with and without the heading command.}
+
+\section{Discussion and Limitations}
+FSR makes the start distribution depend on the policy, which could in principle let the policy
+avoid generating hard falls; the drop and handover starts are kept in the mixture to anchor coverage.
+The readiness predicate encodes the K1's stance and the leg posture of its walking controller; another
+downstream controller needs its own tolerances. The heading command depends on the world model,
+whose yaw estimate can drift while the robot is lying; without a reliable estimate the command is
+switched off. All experiments are on flat ground. \todo{Extend: slopes, other humanoids (e.g., T1),
+recorded handover states from the team's own controllers.}
+
+\section{Conclusion}
+We presented a fall-recovery framework for humanoid soccer that trains on the falls the robot
+actually produces, ends every recovery in a state from which play can continue, and rises toward the
+ball. \tbd{Summarize the main quantitative result.} Code and the benchmark are released at
+\todo{URL}.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
